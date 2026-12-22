@@ -230,6 +230,12 @@
 .drink-chip.hot{background:#fbe3d3;border-color:#eec39f}
 .drink-chip.ice{background:#dceef7;border-color:#b8d6e8}
 .drink-addr{font-size:12px;color:var(--dim);margin-top:8px}
+.drink-evidence{font-size:12.5px;line-height:1.55;margin-top:6px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:6px 10px}
+.drink-evidence b{color:#6d9a52}
+.drink-evidence a,.drink-pool a{color:#4a7a3a;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.drink-pool .shop{margin-top:10px}
+.drink-pool ul{margin:2px 0 0;padding-left:1.1em}
+.drink-pool li{margin:1px 0}
 .drink-details{margin-top:10px;border-top:1px dashed var(--border);padding-top:8px}
 .drink-details summary{font-size:13px;font-weight:700;cursor:pointer;min-height:2rem;display:flex;align-items:center}.drink-details summary::before{content:"▸ ";color:#6d9a52}.drink-details[open] summary::before{content:"▾ "}
 .drink-pool{font-size:12.5px;line-height:1.7;color:var(--text)}
@@ -256,76 +262,69 @@
         <div class="drink-name" id="drink-name"></div>
         <p class="drink-reason" id="drink-reason"></p>
         <div class="drink-chips" id="drink-chips"></div>
+        <div class="drink-evidence" id="drink-evidence"></div>
         <div class="drink-addr" id="drink-addr"></div>
       </div>
     </div>
     <details class="drink-details">
-      <summary>輪替範圍：安平區連鎖飲料店與招牌飲料</summary>
+      <summary>輪替範圍：安平區 23 家連鎖店・200 種網友正面評價飲料（附評價依據與來源）</summary>
       <div class="drink-pool" id="drink-pool"></div>
-      <p class="drink-note">門市與品項依各品牌公開門市／菜單查核（2026-12-22），季節限定品項以門市當日供應為準。推薦依日期＋小時輪替，整點換下一杯，再配合安平現在溫度、降雨、紫外線與時段調整冰熱甜度；晚上優先無咖啡因。</p>
+      <p class="drink-note">門市依公開門市資料查核（2026-12-22）：安平區 23 個連鎖品牌、200 種飲料，每杯都附網友正面評價依據與來源連結（必喝榜單、Dcard／PTT／Threads 推薦、部落格食記、外送與茶尋網友評分、暢銷排行）。大苑子安平郡平店、五桐號台南郡平店查為永久停業，未納入。季節限定品項以門市當日供應為準。推薦依日期＋小時輪替，整點換下一杯，再配合安平現在溫度、降雨、紫外線與時段調整冰熱甜度；晚上優先無咖啡因。</p>
     </details>
   </section>
 </div>
 <script>
 (function(){
-  // 安平區實際門市（查核 2026-12-22）：shop, branch, addr, drinks
-  // drink: name, type(fruit/tea/milk/decaf), caf(0無/1中/2高), hot(可做熱飲), color, sweet(建議甜度)
+  // 安平區實際門市（查核 2026-12-22）：23個品牌、200種飲料，每杯附網友正面評價依據與來源連結。
+  // 大苑子安平郡平店、五桐號台南郡平店查為永久停業，未納入。
+  var SRC={"s50": {"label": "食尚玩家・50嵐必喝Top10", "url": "https://supertaste.tvbs.com.tw/food/345348"}, "qing": {"label": "食尚玩家・清心福全必喝Top10", "url": "https://supertaste.tvbs.com.tw/esg/352352"}, "tp": {"label": "美人圈・茶湯會網評必喝Top10", "url": "https://www.beauty321.com/post/67489"}, "coco": {"label": "食尚玩家・CoCo必喝Top10", "url": "https://supertaste.tvbs.com.tw/esg/347016"}, "cocob": {"label": "UpToGo・CoCo網友激推排行", "url": "https://uptogo.com.tw/%e7%be%8e%e9%a3%9f/%e9%a3%b2%e6%96%99/coco%e4%bb%80%e9%ba%bc%e9%a3%b2%e6%9c%80%e5%a5%bd%e5%96%9d%ef%bc%9f/"}, "milk": {"label": "食尚玩家・迷客夏必喝Top10／Threads網友榜", "url": "https://supertaste.tvbs.com.tw/hot/355996"}, "milkb": {"label": "PopDaily・迷客夏必喝排行", "url": "https://wp.popdaily.com.tw/article/1014047"}, "macu": {"label": "風傳媒・麻古2025熱銷Top10", "url": "https://www.storm.mg/lifestyle/11088707"}, "macub": {"label": "食尚玩家・麻古必喝Top10", "url": "https://supertaste.tvbs.com.tw/pack/351494"}, "dejeng": {"label": "食尚玩家・得正人氣Top8／Threads網友榜", "url": "https://supertaste.tvbs.com.tw/esg/350077"}, "dejengb": {"label": "UpToGo・得正網友熱推Top10", "url": "https://uptogo.com.tw/%e7%be%8e%e9%a3%9f/%e9%a3%b2%e6%96%99/%e5%be%97%e6%ad%a3%e6%9c%89%e5%90%8d%e7%9a%84%e6%98%af%e4%bb%80%e9%ba%bc%ef%bc%9f/"}, "kebu": {"label": "食尚玩家・可不可必喝Top10", "url": "https://supertaste.tvbs.com.tw/esg/352136"}, "kebub": {"label": "美人圈・可不可網評必喝Top10", "url": "https://www.beauty321.com/post/69002"}, "yimu": {"label": "風傳媒・一沐日Dcard／PTT激推", "url": "https://www.storm.mg/lifestyle/4952021"}, "yimub": {"label": "Dcard美食板・一沐日大家都喝什麼", "url": "https://www.dcard.tw/f/food/p/258747570"}, "yimuc": {"label": "ETtoday・PTT網友大推一沐日", "url": "https://www.ettoday.net/news/20231227/2651707.htm"}, "yimud": {"label": "部落格食記・一沐日推薦", "url": "https://achu.tw/aniceholiday/"}, "yimue": {"label": "FashionGuide・一沐日網友必喝", "url": "https://fgblog.fashionguide.com.tw/content/aniceholiday-drinks-20230218"}, "motea": {"label": "美人圈・茶の魔手必喝Top10", "url": "https://www.beauty321.com/post/56886"}, "uno": {"label": "茶尋Tearch・烏弄網友評分", "url": "https://tearch.stopover.cc/brand/unocha/"}, "sbux": {"label": "Mys旅人誌・星巴克Dcard激推Top5", "url": "https://sekainomys.com/starbucks_coffee/"}, "louisa": {"label": "自由時報・路易莎暢銷Top10", "url": "https://playing.ltn.com.tw/article/27797"}, "hong": {"label": "foodpanda・紅茶幫人氣精選（4.9星、5000+評論）", "url": "https://www.foodpanda.com.tw/restaurant/d2go/hong-cha-bang-dou-liu-zhong-shan-dian"}, "hongb": {"label": "南人幫部落格・紅茶幫推薦", "url": "https://lifeintainan.com/hongtrabang-xinhua/"}, "zizai": {"label": "食尚玩家・自在軒必點", "url": "https://supertaste.tvbs.com.tw/food/357725"}, "zizaib": {"label": "PTT Drink板・自在軒無糖茶飲推薦", "url": "https://www.ptt.cc/bbs/Drink/M.1683558538.A.3C0.html"}, "zizaic": {"label": "愛麗絲的吃不停人生・自在軒食記", "url": "https://aliceeat.com/zizaixuan3/"}, "zizaid": {"label": "愛麗絲的吃不停人生・自在軒食記", "url": "https://aliceeat.com/zizaixuan/"}, "fresh": {"label": "凱西跳跳糖部落格・鮮自然人氣Top6", "url": "https://jumpingsugar.com/blog/post/naturalfirst"}, "freshb": {"label": "茶尋Tearch・鮮自然網友評分", "url": "https://tearch.stopover.cc/brand/naturalfirst/"}, "freshc": {"label": "黑皮的旅遊筆記・鮮自然推薦", "url": "https://happytravel.tw/naturalfirst2005/"}, "white": {"label": "茶尋Tearch・白巷子網友評分", "url": "https://tearch.stopover.cc/brand/whitealley/"}, "ding": {"label": "茶尋Tearch・叮哥網友評分", "url": "https://tearch.stopover.cc/brand/dinggotea/"}, "dingb": {"label": "PopDaily・叮哥必喝Top6", "url": "https://www.popdaily.com.tw/food/1446591"}, "mini": {"label": "米里官方・年度熱銷Top3", "url": "https://minimini-tw.com/%e5%8f%b0%e5%8d%97%e4%ba%ba%e6%9c%80%e6%8e%a8%ef%bc%9a2019-%e7%b1%b3%e9%87%8cmini-%e7%86%b1%e9%8a%b7-top3-%e9%a3%b2%e5%93%81%ef%bc%8c/"}, "minib": {"label": "COOLSIS・網友票選手搖必喝口味", "url": "https://coolsis.cool-style.com.tw/life-style/food/30454"}, "minic": {"label": "foodpanda・米里人氣精選（4.9星、2000+評論）", "url": "https://www.foodpanda.com.tw/restaurant/c5dp/mi-li-mini-yong-kang-zheng-qiang-dian/reviews"}, "laodie": {"label": "SipSpot・紅茶老爹菜單排行榜", "url": "https://sipspot.wisplu.com.tw/brands/%E7%B4%85%E8%8C%B6%E8%80%81%E7%88%B9/menu/"}, "laodieb": {"label": "茶尋Tearch・紅茶老爹網友評分", "url": "https://tearch.stopover.cc/brand/mrblacktea/"}, "laodiec": {"label": "食尚玩家・紅茶老爹必喝", "url": "https://supertaste.tvbs.com.tw/food/359585"}, "chun": {"label": "傻妞吃台南・醇白人氣Top食記", "url": "https://13shaniu.tw/arctic-white/"}, "chunb": {"label": "FooTinder・醇白Google五星正評彙整", "url": "https://footinder.com.tw/%e5%8f%b0%e5%8d%97%e5%b8%82%e8%a5%bf%e5%8c%80/135522/"}, "chunc": {"label": "日常有解・醇白好評招牌盤點", "url": "https://tyaward.com.tw/%e7%be%8e%e9%a3%9f/%e9%86%87%e7%99%bd%e4%bb%80%e9%ba%bc%e5%a5%bd%e5%96%9d/"}, "momo": {"label": "部落格食記・默沫熱銷排行榜", "url": "https://dryad.tw/hush/"}, "momob": {"label": "Dcard・默沫水果控推薦", "url": "https://www.dcard.tw/@patrickfood2022/post/242389536"}, "shi": {"label": "FooTinder・識好茶Google網友好評彙整", "url": "https://footinder.app/places/6428d75d4452c390810bfe48"}, "shib": {"label": "Uber Eats・識好茶4.9星（3000+評分）", "url": "https://www.ubereats.com/tw/store/%E8%AD%98%E5%A5%BD%E8%8C%B6-%E6%96%87%E8%B3%A2%E5%BA%97/LuMlwEU4QA-2IOyDg342ng"}, "shic": {"label": "丸皮妹・台南甘蔗飲料評比", "url": "https://www.wanpgirl.com.tw/2023/01/cane%20drink.html"}};
   var SHOPS=[
-    {shop:"50嵐",branch:"安平店",addr:"安平區安平路376-1號",drinks:[
-      {name:"四季春+珍波椰",type:"tea",caf:2,hot:true,color:"#9cc184",sweet:"微糖"},
-      {name:"冰淇淋紅茶",type:"milk",caf:1,hot:false,color:"#e8b06a",sweet:"微糖"},
-      {name:"紅茶拿鐵",type:"milk",caf:1,hot:true,color:"#d9a05b",sweet:"微糖"},
-      {name:"8冰綠",type:"fruit",caf:1,hot:false,color:"#b7d977",sweet:"半糖"}]},
-    {shop:"清心福全",branch:"安平店",addr:"安平區安北路6號",drinks:[
-      {name:"烏龍綠茶",type:"tea",caf:2,hot:true,color:"#8fbf6f",sweet:"無糖或微糖"},
-      {name:"珍珠蜂蜜鮮奶普洱",type:"milk",caf:1,hot:true,color:"#c98d54",sweet:"微糖"},
-      {name:"梅子綠茶",type:"fruit",caf:1,hot:false,color:"#c4d97a",sweet:"半糖"},
-      {name:"珍珠奶茶",type:"milk",caf:1,hot:true,color:"#e0aa6e",sweet:"微糖"}]},
-    {shop:"茶湯會",branch:"台南華平店",addr:"安平區華平路605號",drinks:[
-      {name:"觀音拿鐵",type:"milk",caf:1,hot:true,color:"#caa06a",sweet:"微糖"},
-      {name:"翡翠檸檬",type:"fruit",caf:1,hot:false,color:"#d7e58a",sweet:"半糖"},
-      {name:"碳燒鐵觀音",type:"tea",caf:2,hot:true,color:"#b07a45",sweet:"無糖或微糖"},
-      {name:"粉粿蕎麥四季春",type:"tea",caf:1,hot:false,color:"#cbb26a",sweet:"微糖"}]},
-    {shop:"CoCo都可",branch:"安平郡平店",addr:"安平區郡平路160號",drinks:[
-      {name:"百香雙響炮",type:"fruit",caf:1,hot:false,color:"#f2b04e",sweet:"半糖"},
-      {name:"奶茶三兄弟",type:"milk",caf:1,hot:true,color:"#dfa968",sweet:"微糖"},
-      {name:"芋頭牛奶",type:"decaf",caf:0,hot:true,color:"#c9a8d8",sweet:"微糖"},
-      {name:"珍珠奶茶",type:"milk",caf:1,hot:true,color:"#e0aa6e",sweet:"微糖"}]},
-    {shop:"迷客夏",branch:"臺南健康店",addr:"安平區健康三街207號",drinks:[
-      {name:"芋頭鮮奶",type:"decaf",caf:0,hot:true,color:"#c9a8d8",sweet:"微糖"},
-      {name:"娜杯紅茶拿鐵",type:"milk",caf:1,hot:true,color:"#d9a05b",sweet:"微糖"},
-      {name:"冬瓜檸檬",type:"decaf",caf:0,hot:false,color:"#e8d27a",sweet:"固定甜度"},
-      {name:"珍珠伯爵紅茶拿鐵",type:"milk",caf:1,hot:true,color:"#cf9250",sweet:"微糖"}]},
-    {shop:"麻古茶坊",branch:"台南郡平店",addr:"安平區郡平路145號",drinks:[
-      {name:"芝芝葡萄果粒",type:"fruit",caf:1,hot:false,color:"#9a7bc8",sweet:"微糖"},
-      {name:"金萱三Q",type:"tea",caf:2,hot:true,color:"#a8c686",sweet:"微糖"},
-      {name:"波霸紅茶拿鐵",type:"milk",caf:1,hot:true,color:"#d9a05b",sweet:"微糖"},
-      {name:"楊枝甘露2.0",type:"decaf",caf:0,hot:false,color:"#f6c453",sweet:"微糖"}]},
-    {shop:"得正",branch:"#台南安平計劃",addr:"安平區安平路416號",drinks:[
-      {name:"焙烏龍鮮奶",type:"milk",caf:1,hot:true,color:"#c08a4e",sweet:"微糖"},
-      {name:"檸檬春烏龍",type:"fruit",caf:2,hot:false,color:"#d7e58a",sweet:"半糖"},
-      {name:"芝士奶蓋焙烏龍",type:"tea",caf:2,hot:true,color:"#caa06a",sweet:"微糖"}]},
-    {shop:"可不可熟成紅茶",branch:"台南安平店",addr:"安平區郡平路116號",drinks:[
-      {name:"熟成紅茶",type:"tea",caf:2,hot:true,color:"#b5651d",sweet:"微糖"},
-      {name:"胭脂紅茶",type:"tea",caf:2,hot:true,color:"#c46a4a",sweet:"微糖"},
-      {name:"白玉歐蕾",type:"milk",caf:1,hot:true,color:"#e3b77e",sweet:"微糖"}]},
-    {shop:"一沐日",branch:"台南安平店",addr:"安平區健康三街226號",drinks:[
-      {name:"粉粿桂花檸檬",type:"fruit",caf:0,hot:false,color:"#f0d060",sweet:"半糖"},
-      {name:"逮丸奶茶",type:"milk",caf:1,hot:true,color:"#a8c686",sweet:"微糖"},
-      {name:"油切蕎麥茶+粉粿",type:"decaf",caf:0,hot:true,color:"#cbb26a",sweet:"無糖"}]},
-    {shop:"茶の魔手",branch:"五期店",addr:"安平區健康三街217號",drinks:[
-      {name:"山楂烏龍",type:"tea",caf:2,hot:true,color:"#c46a4a",sweet:"微糖"},
-      {name:"藍莓凍奶",type:"decaf",caf:0,hot:false,color:"#8a7bc8",sweet:"微糖"}]},
-    {shop:"烏弄原生茶飲",branch:"台南怡平店",addr:"安平區怡平路135號",drinks:[
-      {name:"名間鄉冬片仔",type:"tea",caf:2,hot:true,color:"#8fbf6f",sweet:"無糖或微糖"},
-      {name:"杏仁凍冬片仔",type:"tea",caf:2,hot:false,color:"#b7d977",sweet:"微糖"},
-      {name:"旺來水果茶",type:"fruit",caf:1,hot:false,color:"#f2b04e",sweet:"半糖"}]},
-    {shop:"大苑子",branch:"安平郡平店",addr:"安平區郡平路171號",drinks:[
-      {name:"台灣鮮搾柳丁綠",type:"fruit",caf:1,hot:false,color:"#f59b3c",sweet:"微糖"},
-      {name:"繽紛水果茶",type:"fruit",caf:1,hot:false,color:"#ef8354",sweet:"微糖"},
-      {name:"許慶良酪梨布丁鮮奶",type:"decaf",caf:0,hot:false,color:"#a8c686",sweet:"微糖"},
-      {name:"桂圓紅棗茶",type:"decaf",caf:0,hot:true,color:"#b5651d",sweet:"固定甜度"}]}
+    {shop:"50嵐",branch:"安平店",addr:"安平區安平路376-1號",drinks:[{"name": "四季春青茶", "ev": "必喝Top1，賣破百萬杯的冠軍", "src": "s50"},{"name": "茉莉綠茶", "ev": "必喝Top2", "src": "s50"},{"name": "波霸奶茶", "ev": "必喝Top3", "src": "s50"},{"name": "阿薩姆紅茶", "ev": "必喝Top4", "src": "s50"},{"name": "冰淇淋紅茶", "ev": "必喝Top5，夏天解渴首選", "src": "s50"},{"name": "黃金烏龍", "ev": "必喝Top6", "src": "s50"},{"name": "珍珠奶茶", "ev": "必喝Top7，經典國民飲料", "src": "s50"},{"name": "養樂多綠", "ev": "必喝Top8", "src": "s50"},{"name": "四季春+珍波椰", "ev": "必喝Top9，咀嚼控最愛的1號", "src": "s50"},{"name": "波霸紅茶拿鐵", "ev": "必喝Top10", "src": "s50"}]},
+    {shop:"清心福全",branch:"安平店",addr:"安平區安北路6號",drinks:[{"name": "優多綠茶", "ev": "必喝01，網友：「真的超好喝」", "src": "qing"},{"name": "珍珠奶茶", "ev": "必喝02，人氣經典", "src": "qing"},{"name": "梅子綠茶", "ev": "必喝03", "src": "qing"},{"name": "珍珠琥珀黑糖鮮奶", "ev": "必喝04", "src": "qing"},{"name": "蜜桃凍紅茶", "ev": "必喝05，開賣2天近10萬杯、網友大呼超推", "src": "qing"},{"name": "珍珠蜂蜜鮮奶普洱", "ev": "必喝06，隱藏版銷量衝進人氣前十", "src": "qing"},{"name": "甘蔗菁茶", "ev": "必喝07", "src": "qing"},{"name": "鮮奶茶", "ev": "必喝08", "src": "qing"},{"name": "烏龍綠茶", "ev": "必喝09", "src": "qing"},{"name": "頂級可可拿鐵", "ev": "必喝10，冬天許多人的首選", "src": "qing"}]},
+    {shop:"茶湯會",branch:"台南華平店",addr:"安平區華平路605號",drinks:[{"name": "觀音拿鐵", "ev": "網評必喝Top1，網友推薦半糖微冰加珍珠", "src": "tp"},{"name": "翡翠檸檬", "ev": "網評必喝Top2", "src": "tp"},{"name": "蜜香紅茶", "ev": "網評必喝Top3", "src": "tp"},{"name": "珍珠奶茶", "ev": "網評必喝Top4", "src": "tp"},{"name": "焙茶拿鐵", "ev": "網評必喝Top5", "src": "tp"},{"name": "金桂蕎麥", "ev": "網評必喝Top6", "src": "tp"},{"name": "蕎麥四季春", "ev": "網評必喝Top7", "src": "tp"},{"name": "冬瓜鐵觀音", "ev": "網評必喝Top8", "src": "tp"},{"name": "碳燒鐵觀音", "ev": "網評必喝Top9", "src": "tp"}]},
+    {shop:"CoCo都可",branch:"安平郡平店",addr:"安平區郡平路160號",drinks:[{"name": "百香雙響炮", "ev": "人氣Top1，穩坐冠軍寶座", "src": "coco"},{"name": "珍珠奶茶", "ev": "人氣Top2", "src": "coco"},{"name": "四季珍椰青", "ev": "人氣Top4", "src": "coco"},{"name": "奶茶三兄弟", "ev": "網友激推排行第2，咀嚼控夢幻逸品", "src": "cocob"},{"name": "21歲輕檸烏龍", "ev": "網友：「很好喝，微糖剛剛好」", "src": "coco"},{"name": "葡萄柚果粒茶", "ev": "網友激推排行第4", "src": "cocob"},{"name": "檸檬奇遇桔", "ev": "網友激推排行第5", "src": "cocob"},{"name": "綠茶養樂多", "ev": "網友激推排行第9，多多粉萬年不敗款", "src": "cocob"},{"name": "冬韻擂焙珍奶", "ev": "網友激推排行第10，暖冬首選", "src": "cocob"},{"name": "28茉粉角輕乳茶", "ev": "Threads／Dcard竄紅，網友譽為比珍奶更好喝", "src": "cocob"}]},
+    {shop:"迷客夏",branch:"臺南健康店",addr:"安平區健康三街207號",drinks:[{"name": "珍珠大正紅茶拿鐵", "ev": "必喝01", "src": "milk"},{"name": "娜杯紅茶拿鐵", "ev": "必喝02", "src": "milk"},{"name": "手炒黑糖鮮奶", "ev": "必喝05，Threads網友強力推薦", "src": "milk"},{"name": "芋頭鮮奶", "ev": "必喝10，鎮店之寶、芋頭控最愛", "src": "milk"},{"name": "青檸香茶", "ev": "Threads網友票選第1，3位網友點名必買", "src": "milk"},{"name": "柳丁綠茶", "ev": "Threads網友票選第2，3位網友推薦", "src": "milk"},{"name": "嫩仙草凍奶", "ev": "Threads網友票選第3，網友大讚好吃", "src": "milk"},{"name": "珍珠娜杯紅茶拿鐵", "ev": "Threads網友票選第7", "src": "milk"},{"name": "靜岡焙茶拿鐵", "ev": "必喝排行第9，熱飲推薦", "src": "milkb"},{"name": "原片初露青茶", "ev": "無糖茶上榜，網友點評引發共鳴", "src": "milkb"}]},
+    {shop:"麻古茶坊",branch:"台南郡平店",addr:"安平區郡平路145號",drinks:[{"name": "芝芝葡萄果粒", "ev": "2025年度熱銷Top1", "src": "macu"},{"name": "高山金萱茶", "ev": "2025年度熱銷Top2", "src": "macu"},{"name": "翡翠柳橙", "ev": "2025年度熱銷Top3", "src": "macu"},{"name": "紅萱烏龍", "ev": "2025年度熱銷Top4", "src": "macu"},{"name": "葡萄柚果粒茶", "ev": "2025年度熱銷Top5", "src": "macu"},{"name": "香橙果粒茶", "ev": "2025年度熱銷Top6", "src": "macu"},{"name": "金萱雙Q", "ev": "2025年度熱銷Top7", "src": "macu"},{"name": "橙香紅萱", "ev": "2025年度熱銷Top8", "src": "macu"},{"name": "波霸紅茶拿鐵", "ev": "2025年度熱銷Top9", "src": "macu"},{"name": "楊枝甘露2.0", "ev": "必喝01，銷量突破百萬杯", "src": "macub"}]},
+    {shop:"得正",branch:"#台南安平計劃",addr:"安平區安平路416號",drinks:[{"name": "優酪春烏龍", "ev": "人氣Top1", "src": "dejeng"},{"name": "芝士奶蓋焙烏龍", "ev": "人氣Top2，奶蓋銷魂過癮", "src": "dejeng"},{"name": "芝士奶蓋春烏龍", "ev": "人氣Top3，Threads奶蓋控人氣口味", "src": "dejeng"},{"name": "檸檬春烏龍", "ev": "人氣Top4，清爽系長期支持者", "src": "dejeng"},{"name": "甘蔗春烏龍", "ev": "人氣Top5", "src": "dejeng"},{"name": "烘吉鮮奶", "ev": "人氣Top7，焙茶鐵粉朝聖搶喝", "src": "dejeng"},{"name": "輕烏龍鮮奶+焙烏龍茶凍", "ev": "人氣Top8", "src": "dejeng"},{"name": "春烏龍", "ev": "網友熱推Top1，品牌經典", "src": "dejengb"},{"name": "香橙春烏龍", "ev": "網友熱推Top2", "src": "dejengb"},{"name": "焙烏龍鮮奶", "ev": "網友熱推Top4", "src": "dejengb"}]},
+    {shop:"可不可熟成紅茶",branch:"台南安平店",addr:"安平區郡平路116號",drinks:[{"name": "熟成紅茶", "ev": "人氣Top1，超人氣單品茶", "src": "kebu"},{"name": "春芽冷露", "ev": "人氣Top3，網友：「喝過回不去」", "src": "kebu"},{"name": "胭脂紅茶", "ev": "人氣Top5", "src": "kebu"},{"name": "胭脂多多", "ev": "人氣Top6，網友：「真的超讚」", "src": "kebu"},{"name": "白玉歐蕾", "ev": "人氣Top8", "src": "kebu"},{"name": "金蜜歐蕾", "ev": "人氣Top9", "src": "kebu"},{"name": "春梅冰茶", "ev": "網評必喝Top1冠軍", "src": "kebub"},{"name": "白玉奶茶", "ev": "網評必喝Top4", "src": "kebub"},{"name": "熟檸紅茶", "ev": "網評必喝Top6", "src": "kebub"},{"name": "雪藏紅茶", "ev": "網評必喝Top9", "src": "kebub"}]},
+    {shop:"一沐日",branch:"台南安平店",addr:"安平區健康三街226號",drinks:[{"name": "油切蕎麥茶+粉粿", "ev": "Dcard／PTT必喝第1，網友：「大推猛推一生推」", "src": "yimu"},{"name": "逮丸奶茶", "ev": "草仔粿入茶掀網路熱議的招牌", "src": "yimu"},{"name": "荔枝烏龍", "ev": "Dcard網友：「荔枝烏龍一生推」", "src": "yimub"},{"name": "粉粿黑糖奶茶", "ev": "部落格：「喝一次完全上癮，超推」", "src": "yimud"},{"name": "粉粿桂花檸檬", "ev": "PTT網友大推清單", "src": "yimuc"},{"name": "洛神金萱", "ev": "老饕最愛，意猶未盡", "src": "yimue"},{"name": "島韻紅奶茶", "ev": "Dcard網友推推加雙粉", "src": "yimub"},{"name": "奶蓋蕎麥茶+粉粿", "ev": "Dcard網友：「鹹香奶蓋我很愛」", "src": "yimub"}]},
+    {shop:"茶の魔手",branch:"五期店",addr:"安平區健康三街217號",drinks:[{"name": "山楂烏龍", "ev": "聲量最高，網友心目中第一名", "src": "motea"},{"name": "青梅青茶", "ev": "萬年不敗熱銷飲品", "src": "motea"},{"name": "藍莓凍奶", "ev": "內行鐵粉激推", "src": "motea"},{"name": "QQ奶普", "ev": "網友推薦必喝Top10", "src": "motea"},{"name": "台灣青茶", "ev": "內行人最愛", "src": "motea"},{"name": "鮮奶普洱", "ev": "網友推薦必喝Top10", "src": "motea"},{"name": "伯爵紅茶", "ev": "網友推薦必喝Top10", "src": "motea"},{"name": "阿華田", "ev": "網友推薦必喝Top10", "src": "motea"},{"name": "冬瓜普洱", "ev": "網友推薦必喝Top10", "src": "motea"},{"name": "多多青茶", "ev": "網友推薦必喝Top10", "src": "motea"}]},
+    {shop:"烏弄原生茶飲",branch:"台南怡平店",addr:"安平區怡平路135號",drinks:[{"name": "名間鄉冬片仔", "ev": "網友評分4.5分（113則），必喝No.1", "src": "uno"},{"name": "珍椰·金萱烏龍", "ev": "網友評分4.8分", "src": "uno"},{"name": "台茶十八號紅玉", "ev": "網友評分4.5分", "src": "uno"},{"name": "蜜魯", "ev": "網友評分4.5分", "src": "uno"},{"name": "柚粒金萱", "ev": "網友評分4.5分", "src": "uno"},{"name": "蜜香紅茶拿鐵", "ev": "網友評分4.5分", "src": "uno"},{"name": "冬露冬片仔", "ev": "網友評分4.5分", "src": "uno"},{"name": "杏仁凍冬片仔", "ev": "網友評分4.4分", "src": "uno"},{"name": "手採阿里山金萱", "ev": "網友評分4.4分", "src": "uno"},{"name": "金萱烏龍", "ev": "網友評分4.4分", "src": "uno"}]},
+    {shop:"星巴克",branch:"永華國平門市",addr:"安平區永華路二段721號",drinks:[{"name": "維也納那堤", "ev": "Dcard激推Top1，評價爆高", "src": "sbux"},{"name": "氮氣冷萃咖啡", "ev": "Dcard激推Top2，「喝第一口就懂」", "src": "sbux"},{"name": "芝麻杏仁豆腐星冰樂", "ev": "Dcard激推Top3，台灣限定回歸引爆打卡", "src": "sbux"},{"name": "焦糖瑪奇朵", "ev": "Dcard激推Top4，全球最暢銷品項之一", "src": "sbux"},{"name": "醇濃抹茶那堤", "ev": "Dcard激推Top5，茶飲最受歡迎", "src": "sbux"},{"name": "那堤", "ev": "最多人喝星巴克的入門款", "src": "sbux"},{"name": "摩卡可可碎片星冰樂", "ev": "星冰樂中最多人點的基本款", "src": "sbux"},{"name": "抹茶星冰樂", "ev": "抹茶控必點", "src": "sbux"}]},
+    {shop:"路易莎咖啡",branch:"台南文平店",addr:"安平區文平路400號",drinks:[{"name": "咖啡拿鐵", "ev": "暢銷Top10前5名", "src": "louisa"},{"name": "莊園級拿鐵", "ev": "暢銷Top10前5名", "src": "louisa"},{"name": "莊園級美式", "ev": "暢銷Top10前5名", "src": "louisa"},{"name": "美式黑咖啡", "ev": "暢銷Top10前5名", "src": "louisa"},{"name": "小農經典拿鐵", "ev": "暢銷Top10前5名", "src": "louisa"},{"name": "精選英式紅茶拿鐵", "ev": "暢銷必喝Top10", "src": "louisa"},{"name": "小農雪點鮮奶茶", "ev": "暢銷必喝，廣受網友激推好評", "src": "louisa"},{"name": "100%一番抹茶鮮奶茶", "ev": "暢銷必喝Top10", "src": "louisa"},{"name": "路易莎特調咖啡", "ev": "暢銷必喝Top10", "src": "louisa"},{"name": "經典水果茶", "ev": "暢銷必喝Top10", "src": "louisa"}]},
+    {shop:"紅茶幫",branch:"府平店",addr:"安平區府平路225號",drinks:[{"name": "瑞穗鮮奶茶", "ev": "外送人氣精選，最多人訂購", "src": "hong"},{"name": "古早味鮮奶茶", "ev": "外送人氣精選，最多人訂購", "src": "hong"},{"name": "紅茶豆漿", "ev": "外送人氣精選，最多人訂購", "src": "hong"},{"name": "經典奶茶", "ev": "外送人氣精選，最多人訂購", "src": "hong"},{"name": "布丁鮮奶茶", "ev": "外送人氣精選，標註「超好喝」", "src": "hong"},{"name": "雪糕冰淇淋紅茶", "ev": "外送人氣精選，最多人訂購", "src": "hong"},{"name": "紅茶冰", "ev": "部落格推薦：主打超大杯紅茶冰，划算", "src": "hongb"}]},
+    {shop:"自在軒",branch:"育平店",addr:"安平區健康三街230號",drinks:[{"name": "甘蔗清茶", "ev": "招牌飲品首推", "src": "zizai"},{"name": "甘蔗檸檬清", "ev": "招牌必點系列", "src": "zizai"},{"name": "文山清茶", "ev": "PTT網友：清香尾韻順口，心中排名洗牌", "src": "zizaib"},{"name": "櫻花蘋果紅", "ev": "PTT網友與朋友都覺得不錯", "src": "zizaib"},{"name": "妃紅洛神", "ev": "PTT網友：「酸甜很清爽」", "src": "zizaib"},{"name": "櫻花蘋果綠", "ev": "部落格：清香不膩口", "src": "zizaic"},{"name": "檸檬煉乳愛玉綠", "ev": "部落格：清爽不甜膩，長輩超喜歡", "src": "zizaid"}]},
+    {shop:"鮮自然",branch:"華平門市",addr:"安平區華平路487號",drinks:[{"name": "甘蔗毛仔青", "ev": "人氣Top6，人氣第一名", "src": "freshc"},{"name": "橙橙茉莉綠", "ev": "人氣Top6，網友評分4.3分", "src": "fresh"},{"name": "芝芝瀑布奶蓋茶", "ev": "人氣Top6，奶蓋控千萬別錯過", "src": "fresh"},{"name": "原茶那堤", "ev": "人氣Top6", "src": "fresh"},{"name": "桑葚檸檬飲", "ev": "人氣Top6，酸甜度剛剛好", "src": "fresh"},{"name": "莊園杉林溪", "ev": "人氣Top6，招牌精萃烏龍", "src": "fresh"},{"name": "原味紅茶", "ev": "網友評分5.0分", "src": "freshb"},{"name": "毛仔青茶", "ev": "網友評分5.0分", "src": "freshb"}]},
+    {shop:"白巷子",branch:"南市安平店",addr:"安平區安平路167號",drinks:[{"name": "滿杯紅柚", "ev": "網友評分5.0分", "src": "white"},{"name": "楊枝甘露", "ev": "網友評分5.0分", "src": "white"},{"name": "金桔檸檬", "ev": "網友評分5.0分", "src": "white"},{"name": "熟成麥茶", "ev": "網友評分5.0分", "src": "white"},{"name": "四季春青茶", "ev": "網友評分5.0分", "src": "white"},{"name": "百香雙Q果", "ev": "網友評分4.7分", "src": "white"},{"name": "冰淇淋紅茶", "ev": "網友評分4.5分", "src": "white"},{"name": "黃金蕎麥茶", "ev": "網友評分4.5分", "src": "white"},{"name": "水蜜桃紅烏龍", "ev": "網友評分4.2分，最受好評品項", "src": "white"}]},
+    {shop:"叮哥茶飲",branch:"台南安平店",addr:"安平區安平路578號",drinks:[{"name": "招牌水果茶", "ev": "網友評分4.7分，編輯推薦★★★★★", "src": "ding"},{"name": "鮮榨柳橙綠", "ev": "網友評分4.7分", "src": "ding"},{"name": "百香果冰沙", "ev": "網友評分5.0分", "src": "ding"},{"name": "綠豆沙牛奶", "ev": "網友評分5.0分", "src": "ding"},{"name": "紅豆奶茶", "ev": "網友評分5.0分", "src": "ding"},{"name": "脆梅四季青", "ev": "網友評分5.0分", "src": "ding"},{"name": "蔓越莓青茶", "ev": "網友評分5.0分", "src": "ding"},{"name": "芋頭西米露", "ev": "網友評分5.0分", "src": "ding"},{"name": "珍珠奶茶", "ev": "網友評分4.7分", "src": "ding"}]},
+    {shop:"米里米里",branch:"台南安平店",addr:"安平區安平路101號",drinks:[{"name": "黑糖波霸鮮奶茶", "ev": "年度熱銷Top1", "src": "mini"},{"name": "金鑽鳳梨水果茶", "ev": "年度熱銷Top2", "src": "mini"},{"name": "百香QQ綠", "ev": "年度熱銷Top3，買這杯就不會踩雷", "src": "mini"},{"name": "脆梅果綠", "ev": "網友票選必喝口味", "src": "minib"},{"name": "養樂多綠", "ev": "外送人氣精選，最多人訂購", "src": "minic"},{"name": "紅茶牛奶", "ev": "外送人氣精選，最多人訂購", "src": "minic"},{"name": "白葡萄蘆薈凍飲", "ev": "外送人氣精選，最多人訂購", "src": "minic"}]},
+    {shop:"紅茶老爹",branch:"安平華平店",addr:"安平區華平路652號",drinks:[{"name": "老爹紅茶牛奶", "ev": "菜單排行榜第1名，網友大讚半杯就沒了", "src": "laodie"},{"name": "粉角紅茶牛奶", "ev": "菜單排行榜第2名，網友評分4.5分", "src": "laodie"},{"name": "黑糖粉粿紅茶牛奶", "ev": "菜單排行榜第3名，網友評分5.0分", "src": "laodie"},{"name": "珍珠紅茶牛奶", "ev": "菜單排行榜第5名", "src": "laodie"},{"name": "老爹紅茶", "ev": "必喝推薦1，耐喝解膩", "src": "laodiec"},{"name": "杏仁豆腐紅茶", "ev": "網友評分4.0分", "src": "laodieb"},{"name": "養樂多綠茶", "ev": "網友評分5.0分", "src": "laodieb"}]},
+    {shop:"醇白茶飲",branch:"台南安平店",addr:"安平區華平路410號",drinks:[{"name": "茉莉三薰鮮奶綠", "ev": "常客推薦第一名，招牌必喝", "src": "chunc"},{"name": "白霜嫩芽冬片", "ev": "人氣Top3，甘甜醇厚無苦澀", "src": "chun"},{"name": "醇金東方美人鮮奶茶", "ev": "部落格實喝：味道很好", "src": "chun"},{"name": "茉莉三薰絲絨奶", "ev": "Google五星正評：「最喜歡，不死甜茶香棒」", "src": "chunb"},{"name": "醇脆奶霜", "ev": "Google五星正評第二名推薦", "src": "chunb"},{"name": "醇柚冬片", "ev": "Google五星正評第三推，柚子香氣好喝", "src": "chunb"}]},
+    {shop:"默沫手作飲品",branch:"安平高登店",addr:"安平區健康新路16號",drinks:[{"name": "鮮橙蜂蜜芭樂冰沙", "ev": "菜單熱銷排行榜品項", "src": "momo"},{"name": "蘋果桂花", "ev": "菜單熱銷排行榜，Dcard讚搭配契合", "src": "momo"},{"name": "芭樂翡翠綠", "ev": "菜單熱銷排行榜，店內大人氣", "src": "momo"},{"name": "鳳梨冰茶", "ev": "菜單熱銷排行榜，Dcard超推薦水果系列", "src": "momo"},{"name": "魚池紅玉", "ev": "菜單熱銷排行榜品項", "src": "momo"},{"name": "珍珠鮮奶茶", "ev": "菜單熱銷排行榜品項", "src": "momo"},{"name": "烏龍珍珠鮮奶", "ev": "Dcard：「雙重滋味太讚了」", "src": "momob"},{"name": "紅玉豆腐花", "ev": "Dcard：「帶著走的甜點怎麼能錯過」", "src": "momob"}]},
+    {shop:"識好茶",branch:"府平店",addr:"安平區府平路227號",drinks:[{"name": "桑椹青", "ev": "Google好評：「真心不騙的好喝，吃到整顆桑椹」", "src": "shi"},{"name": "甘蔗青", "ev": "Google好評推薦，甘蔗評比主打好喝", "src": "shi"},{"name": "桑椹紅茶", "ev": "Google好評推薦", "src": "shi"},{"name": "鳳梨青茶", "ev": "Google好評：「一喝就上癮」", "src": "shi"},{"name": "黃金麥茶", "ev": "外送99%好評（558則評分）", "src": "shib"},{"name": "蜜茶", "ev": "外送99%好評（192則評分）", "src": "shib"},{"name": "輕烘焙青茶", "ev": "外送平台尤受顧客喜愛", "src": "shib"}]},
   ];
+  // 依品名推導類型／咖啡因／可否熱飲／顏色／建議甜度，供氣候時段邏輯使用
+  function derive(d){
+    var n=d.name;
+    var decaf=/冬瓜茶|冬瓜冰|蕎麥|麥茶|仙草|洛神|芋頭鮮奶|綠豆沙|楊枝甘露|鮮橙蜂蜜芭樂|蜂蜜檸檬|金桔檸檬|黃金麥茶|熟成麥茶/.test(n);
+    var coffee=/美式|冷萃|那堤|特調咖啡|莊園級/.test(n);
+    var milk=coffee||/拿鐵|奶茶|鮮奶|歐蕾|奶綠|奶普|牛奶|豆奶|奶蓋|奶霜|星冰樂|摩卡|阿華田|可可|芋頭|布丁|雪糕|冰淇淋|絲絨奶|脆奶霜|豆腐花|西米露|蜜魯|嫩仙草凍奶|逮丸/.test(n);
+    var fruit=/檸檬|柳橙|柳丁|葡萄柚|百香|芭樂|桑椹|桑葚|蘋果|鳳梨|芒果|荔枝|蜜桃|柚|梅|橙|金桔|楊枝|滿杯|水果茶|甘蔗|蜂蜜|蜜茶|香橙|翡翠檸檬|養樂多|優多|多多|洛神|山楂|青梅|藍莓|草莓|葡萄/.test(n);
+    d.type=decaf?"decaf":(milk?"milk":(fruit?"fruit":"tea"));
+    d.caf=decaf?0:(coffee||d.type==="tea"?2:1);
+    if(/黑糖鮮奶|芋頭鮮奶/.test(n)&&!/茶/.test(n))d.caf=0;
+    d.hot=!/冰沙|星冰樂|冰茶|雪糕|冰淇淋|水果茶|檸檬|柳橙|柳丁|葡萄柚|百香|芭樂|桑椹|桑葚|蘋果|鳳梨|荔枝|蜜桃|楊枝|滿杯|金桔|鮮橙|冷萃|養樂多|優多|多多|洛神|藍莓凍|蜜桃凍|冷露|春梅冰|雪藏|輕檸|柚粒|柚香|橙香|香橙|翡翠柳橙|葡萄果粒|甘蔗檸檬|蜂蜜/.test(n);
+    d.color=/抹茶|青茶|綠茶|翡翠|金萱|四季春|冬片|蕎麥|毛仔|杉林溪|文山/.test(n)?"#9cc184":
+      /葡萄|藍莓|芋頭|桑椹|桑葚|洛神/.test(n)?"#9a7bc8":
+      /柳橙|柳丁|橙|芒果|鳳梨|百香|楊枝|金桔|蜂蜜|蜜桃|荔枝|蘋果|芭樂/.test(n)?"#f2b04e":
+      /檸檬|柚|梅|甘蔗/.test(n)?"#d7e58a":
+      /可可|摩卡|阿華田|咖啡|美式|冷萃|黑糖|普洱|焙|碳燒|山楂|紅玉|胭脂/.test(n)?"#b07a45":
+      d.type==="milk"?"#e0aa6e":d.type==="decaf"?"#cbb26a":"#c98d54";
+    d.sweet=/養樂多|優多|多多|冬瓜|蜂蜜|蜜茶|楊枝|雪糕|冰淇淋|黑糖|布丁|甘蔗|水果茶|滿杯|鮮橙|蘋果桂花/.test(n)?"固定或微糖":
+      d.type==="tea"?"無糖或微糖":d.type==="fruit"?"微糖":"微糖";
+    return d;
+  }
+  SHOPS.forEach(function(s){s.drinks.forEach(derive);});
   var POOL=[];
   SHOPS.forEach(function(s){s.drinks.forEach(function(d){POOL.push({shop:s.shop,branch:s.branch,addr:s.addr,drink:d});});});
 
@@ -411,11 +410,15 @@
     if(d.caf===0)chips+='<span class="drink-chip">無咖啡因</span>';
     if(w)chips+='<span class="drink-chip">安平現在 '+w.temp.toFixed(0)+"°C・降雨 "+Math.round(w.prob)+"%・UV "+w.uv.toFixed(0)+"</span>";
     document.getElementById("drink-chips").innerHTML=chips;
+    var src=SRC[d.src];
+    document.getElementById("drink-evidence").innerHTML="<b>網友正面評價：</b>"+d.ev+"（<a href=\""+src.url+"\" target=\"_blank\" rel=\"noopener\">"+src.label+"↗</a>）";
     document.getElementById("drink-addr").textContent="門市：臺南市"+it.addr;
   }
 
   document.getElementById("drink-pool").innerHTML=SHOPS.map(function(s){
-    return "<div><b>"+s.shop+"</b>（"+s.branch+"，"+s.addr+"）："+s.drinks.map(function(d){return d.name;}).join("、")+"</div>";
+    return "<div class=\"shop\"><b>"+s.shop+"</b>（"+s.branch+"，"+s.addr+"，"+s.drinks.length+"種）<ul>"+
+      s.drinks.map(function(d){var src=SRC[d.src];
+        return "<li>"+d.name+" — "+d.ev+"（<a href=\""+src.url+"\" target=\"_blank\" rel=\"noopener\">"+src.label+"↗</a>）</li>";}).join("")+"</ul></div>";
   }).join("");
 
   var lastWeather=null;
