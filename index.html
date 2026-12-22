@@ -359,16 +359,18 @@ P("M40 43 q-2 8-6 13 M47 45 q0 8-3 13 M54 42 q2 8 0 14",{fill:"none",stroke:"#2f
 E(42,60,17,3.8,{fill:"#a8d4f0"}),
 P("M14 57 q3-5 6 0 M24 59 q3-5 6 0",{fill:"none",stroke:"#2f7fc4",strokeWidth:2.2,strokeLinecap:"round"})];
 }
-else if([51,53,55,56,57].indexOf(code)>=0){phrase="下胡椒粉！";tint="#e6f0f7";
-kids=[cloud(28,23,1,"#dbe7f0"),...eyesSqueeze(28,25,7),
-E(28,33,3,3.6,{fill:"#7a3b2e"}),...cheeks(28,32,12),
-w("g",{transform:"translate(49 25) rotate(42)",children:[
-x("rect",{x:-6,y:-3,width:12,height:17,rx:3,fill:"#e8e2d4",stroke:INK,strokeWidth:1.8}),
-x("rect",{x:-6.6,y:-10,width:13.2,height:8,rx:3,fill:"#8d99ae",stroke:INK,strokeWidth:1.8}),
-C(-3,-6,1.1,{fill:INK}),C(1,-7,1.1,{fill:INK}),C(4,-5,1.1,{fill:INK}),
-P("M-4 5 h8 M-4 9 h8",{stroke:"#c9b48a",strokeWidth:2,strokeLinecap:"round"})]}),
-...[[16,47],[24,52],[33,47],[41,53],[48,46],[20,58],[36,58],[47,57]].map(function(pt,k){return C(pt[0],pt[1],1.8,{fill:"#4a3b2a"},k)}),
-T(10,44,"哈啾",9,"#2f7fc4",-12)];
+else if([51,53,55,56,57].indexOf(code)>=0){phrase="天降甘霖！";tint="#e6f0f7";
+kids=[E(28,7,10.5,3,{fill:"none",stroke:"#f2c14e",strokeWidth:2.6}),
+cloud(28,24,1,"#dbe7f0"),...eyesHappy(28,25,7),
+P("M23 32 Q28 37.5 33 32 Q28 34.5 23 32 Z",{fill:"#7a3b2e"}),...cheeks(28,31,12),
+L(44,28,52,35,{stroke:"#8a5a3b",strokeWidth:3.2,strokeLinecap:"round"}),C(53,36,3.4,{fill:"#c98a4b",stroke:INK,strokeWidth:1.2}),
+L(12,28,6,34,{stroke:"#8a5a3b",strokeWidth:3.2,strokeLinecap:"round"}),C(5,35,3.2,{fill:"#c98a4b",stroke:INK,strokeWidth:1.2}),
+drop(13,47,.8,"#7ec3ee"),drop(22,43,.85,"#f2c14e"),drop(34,44,.85,"#7ec3ee"),drop(45,47,.8,"#f2c14e"),drop(54,52,.7,"#7ec3ee"),drop(9,55,.65,"#f2c14e"),
+P("M50 12 v7 M46.5 15.5 h7 M12 13 v6 M9 16 h6",{stroke:"#f2c14e",strokeWidth:2.2,strokeLinecap:"round"}),
+P("M28 63 V54",{stroke:"#4e9a51",strokeWidth:2.8,strokeLinecap:"round"}),
+P("M28 57 Q18 56 16.5 47 Q26 47.5 28 57 Z",{fill:"#7bc47f",stroke:"#4e9a51",strokeWidth:1.6,strokeLinejoin:"round"}),
+P("M28 57 Q38 56 39.5 47 Q30 47.5 28 57 Z",{fill:"#95d29a",stroke:"#4e9a51",strokeWidth:1.6,strokeLinejoin:"round"}),
+E(28,63,15,2.4,{fill:"#cfe3c8"})];
 }
 else if([61,63,66,80,81].indexOf(code)>=0||precip>=1.2){phrase="記得帶傘！";tint="#e0eef9";
 kids=[P("M8 24 A25 25 0 0 1 58 24 Q50 17.5 42 24 Q34 17.5 26 24 Q17 17.5 8 24 Z",{fill:"#e76f51",stroke:"rgba(74,59,42,.3)",strokeWidth:1.8,strokeLinejoin:"round"}),
