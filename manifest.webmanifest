@@ -1,0 +1,20 @@
+{
+  "name": "預防科氣象站",
+  "short_name": "預防科氣象站",
+  "description": "臺南天氣預估：風場、降雨、雲層、溫度、紫外線、淹水預估六圖層與逐半小時預報。",
+  "lang": "zh-Hant-TW",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#a8d4ea",
+  "theme_color": "#6fb6dd",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
