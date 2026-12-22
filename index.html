@@ -44,11 +44,11 @@
 @media(max-width:420px){.drink-name{font-size:21px}.drink-icon{width:70px;height:70px}.drink-icon svg{width:54px;height:54px}}
 </style>
 <div class="drink-wrap">
-  <section class="drink-card" aria-label="安平區連鎖飲料每日一推薦">
+  <section class="drink-card" aria-label="安平區連鎖飲料每小時一推薦">
     <div class="drink-head">
       <div>
-        <span class="drink-tag">Daily Drink · Anping</span>
-        <div class="drink-title">安平飲料・每日一推薦</div>
+        <span class="drink-tag">Hourly Drink · Anping</span>
+        <div class="drink-title">安平飲料・每小時一推薦</div>
       </div>
       <span class="drink-date" id="drink-date"></span>
     </div>
@@ -65,7 +65,7 @@
     <details class="drink-details">
       <summary>輪替範圍：安平區連鎖飲料店與招牌飲料</summary>
       <div class="drink-pool" id="drink-pool"></div>
-      <p class="drink-note">門市與品項依各品牌公開門市／菜單查核（2026-12-22），季節限定品項以門市當日供應為準。推薦依日期輪替，再配合安平現在溫度、降雨、紫外線與時段調整冰熱甜度；晚上優先無咖啡因。</p>
+      <p class="drink-note">門市與品項依各品牌公開門市／菜單查核（2026-12-22），季節限定品項以門市當日供應為準。推薦依日期＋小時輪替，整點換下一杯，再配合安平現在溫度、降雨、紫外線與時段調整冰熱甜度；晚上優先無咖啡因。</p>
     </details>
   </section>
 </div>
@@ -154,24 +154,34 @@
   }
 
   function pick(now,w){
-    var seed=now.y*10000+now.m*100+now.d;
+    var seed=(now.y*10000+now.m*100+now.d)*100+now.h;
     var period=now.h<11?"morning":(now.h<17?"afternoon":"evening");
     var temp=w?w.temp:null, rain=w?(w.precip>0||w.prob>=60):false, uv=w?w.uv:null;
-    var best=null,bestScore=-1e9;
-    POOL.forEach(function(it,i){
-      var d=it.drink,score=seedRand(seed,i)*10;
-      if(period==="evening"){ if(d.caf===2)score-=30; if(d.caf===0)score+=6; if(now.h>=21&&d.caf===1)score-=8; }
-      if(period==="morning"&&(d.type==="tea"||d.type==="milk"))score+=3;
-      if(period==="afternoon"&&d.type==="fruit")score+=3;
-      if(temp!==null){
-        if(temp>=28){ if(!d.hot)score+=5; if(d.type==="fruit")score+=5; if(d.type==="decaf"&&!d.hot)score+=2; }
-        else if(temp<=19){ if(d.hot)score+=7; else score-=7; }
-        else if(temp<=22){ if(d.hot)score+=3; }
-      }
-      if(rain){ if(d.hot)score+=7; else score-=7; if(d.type==="tea")score+=2; }
-      if(uv!==null&&uv>=6&&temp!==null&&temp>=26){ if(d.type==="fruit")score+=4; if(!d.hot)score+=3; }
-      if(score>bestScore){bestScore=score;best=it;}
-    });
+    function rankedFor(sd){
+      var ranked=[];
+      POOL.forEach(function(it,i){
+        var d=it.drink,score=seedRand(sd,i)*10;
+        if(period==="evening"){ if(d.caf===2)score-=30; if(d.caf===0)score+=6; if(now.h>=21&&d.caf===1)score-=8; }
+        if(period==="morning"&&(d.type==="tea"||d.type==="milk"))score+=3;
+        if(period==="afternoon"&&d.type==="fruit")score+=3;
+        if(temp!==null){
+          if(temp>=28){ if(!d.hot)score+=5; if(d.type==="fruit")score+=5; if(d.type==="decaf"&&!d.hot)score+=2; }
+          else if(temp<=19){ if(d.hot)score+=7; else score-=7; }
+          else if(temp<=22){ if(d.hot)score+=3; }
+        }
+        if(rain){ if(d.hot)score+=7; else score-=7; if(d.type==="tea")score+=2; }
+        if(uv!==null&&uv>=6&&temp!==null&&temp>=26){ if(d.type==="fruit")score+=4; if(!d.hot)score+=3; }
+        ranked.push({item:it,score:score});
+      });
+      ranked.sort(function(a,b){return b.score-a.score;});
+      return ranked;
+    }
+    var ranked=rankedFor(seed);
+    // 整點必換杯：推算上一小時實際顯示的那杯，本小時避開它（氣候條件以現在近似）
+    var prevRanked=rankedFor(seed-1),prevPrevBest=rankedFor(seed-2)[0].item;
+    var prevShown=(prevRanked[0].item===prevPrevBest&&prevRanked[1])?prevRanked[1].item:prevRanked[0].item;
+    var best=ranked[0].item;
+    for(var k=0;k<ranked.length;k++){ if(ranked[k].item!==prevShown){best=ranked[k].item;break;} }
     return {item:best,period:period,rain:rain};
   }
 
@@ -195,7 +205,7 @@
     else if(r.period==="morning")reason="早上來一杯招牌，茶香提神開啟一天。";
     else if(r.period==="afternoon")reason="下午茶時間，來杯招牌犒賞自己。";
     else reason="晚上來一杯招牌，甜度放輕鬆慢慢喝。";
-    document.getElementById("drink-date").textContent=now.m+"/"+now.d+" "+periodLabel+"・依日期輪替";
+    document.getElementById("drink-date").textContent=now.m+"/"+now.d+" "+String(now.h).padStart(2,"0")+":00 "+periodLabel+"・整點換下一杯";
     document.getElementById("drink-icon").innerHTML=cupSVG(d,hotServe);
     document.getElementById("drink-shop").textContent=it.shop+"・"+it.branch;
     document.getElementById("drink-name").textContent=d.name;
@@ -211,17 +221,28 @@
     return "<div><b>"+s.shop+"</b>（"+s.branch+"，"+s.addr+"）："+s.drinks.map(function(d){return d.name;}).join("、")+"</div>";
   }).join("");
 
-  render(null);
-  fetch("https://api.open-meteo.com/v1/forecast?latitude=22.995&longitude=120.165&hourly=temperature_2m,precipitation,precipitation_probability,uv_index&timezone=Asia%2FTaipei&forecast_days=1")
-    .then(function(res){return res.json();})
-    .then(function(j){
-      var now=taipeiNow(),idx=now.h;
-      var h=j&&j.hourly;if(!h||!h.time||!h.time.length)return;
-      var key=now.y+"-"+String(now.m).padStart(2,"0")+"-"+String(now.d).padStart(2,"0")+"T"+String(now.h).padStart(2,"0")+":00";
-      var k=h.time.indexOf(key);if(k>=0)idx=k;
-      render({temp:h.temperature_2m[idx],precip:h.precipitation[idx]||0,prob:h.precipitation_probability[idx]||0,uv:h.uv_index[idx]||0});
-    })
-    .catch(function(){});
+  var lastWeather=null;
+  function refreshDrink(){
+    render(lastWeather);
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=22.995&longitude=120.165&hourly=temperature_2m,precipitation,precipitation_probability,uv_index&timezone=Asia%2FTaipei&forecast_days=2")
+      .then(function(res){return res.json();})
+      .then(function(j){
+        var now=taipeiNow(),idx=now.h;
+        var h=j&&j.hourly;if(!h||!h.time||!h.time.length)return;
+        var key=now.y+"-"+String(now.m).padStart(2,"0")+"-"+String(now.d).padStart(2,"0")+"T"+String(now.h).padStart(2,"0")+":00";
+        var k=h.time.indexOf(key);if(k>=0)idx=k;
+        lastWeather={temp:h.temperature_2m[idx],precip:h.precipitation[idx]||0,prob:h.precipitation_probability[idx]||0,uv:h.uv_index[idx]||0};
+        render(lastWeather);
+      })
+      .catch(function(){});
+  }
+  function scheduleNextHour(){
+    var now=taipeiNow();
+    var msToNextHour=((60-now.min)*60+5)*1000;
+    setTimeout(function(){refreshDrink();scheduleNextHour();},msToNextHour);
+  }
+  refreshDrink();
+  scheduleNextHour();
 })();
 </script>
     <div data-weather-root=""></div>
