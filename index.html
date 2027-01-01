@@ -63,76 +63,138 @@ button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{
   body{font-size:15.5px; line-height:1.55}
   section,article{border-radius:16px}
 }
-</style><style id="splash-v1">
+</style><style id="splash-v2">
 #splash{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
  background:linear-gradient(180deg,#bfe0e2 0%,#e8ecd2 42%,#f6efdd 78%);
  font-family:"Noto Serif TC","Songti TC",serif;transition:opacity .7s ease}
 #splash.hide{opacity:0;pointer-events:none}
-#splash .sun{position:absolute;left:12%;top:9%;width:150px;height:150px;border-radius:50%;
+#splash .sun{position:absolute;left:10%;top:8%;width:150px;height:150px;border-radius:50%;
  background:radial-gradient(circle,#fff3c4 0%,#ffd166 55%,rgba(255,209,102,0) 72%);
  animation:sunIn 1.6s ease-out both,sunPulse 2.4s ease-in-out 1.6s infinite alternate}
-@keyframes sunIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+#splash[data-wx="cloudy"] .sun,#splash[data-wx="rain"] .sun{opacity:.35;filter:grayscale(.4)}
+#splash[data-wx="hot"] .sun{width:190px;height:190px}
+@keyframes sunIn{from{transform:scale(.6);opacity:0}to{transform:scale(1)}}
 @keyframes sunPulse{from{transform:scale(1)}to{transform:scale(1.07)}}
 #splash .cloud{position:absolute;background:rgba(253,248,236,.92);border-radius:999px;filter:blur(2px)}
+#splash[data-wx="rain"] .cloud{background:rgba(190,198,200,.92)}
 #splash .cloud:before,#splash .cloud:after{content:"";position:absolute;background:inherit;border-radius:50%}
-#splash .c1{left:-40%;top:16%;width:300px;height:72px;animation:driftR 7s linear both}
+#splash .c1{left:-40%;top:15%;width:300px;height:72px;animation:driftR 7s linear both}
 #splash .c1:before{width:130px;height:130px;left:52px;top:-60px}
 #splash .c1:after{width:96px;height:96px;right:44px;top:-42px}
-#splash .c2{right:-35%;top:30%;width:240px;height:60px;opacity:.85;animation:driftL 8s linear both}
+#splash .c2{right:-35%;top:27%;width:240px;height:60px;opacity:.85;animation:driftL 8s linear both}
 #splash .c2:before{width:104px;height:104px;left:40px;top:-48px}
 #splash .c2:after{width:78px;height:78px;right:34px;top:-32px}
-@keyframes driftR{to{transform:translateX(160vw)}}
-@keyframes driftL{to{transform:translateX(-150vw)}}
-#splash svg.mountains{position:absolute;inset:auto 0 0 0;width:100%;height:52%}
-#splash .fog{position:absolute;left:0;right:0;bottom:24%;height:90px;
+#splash .c3{left:-30%;top:36%;width:200px;height:50px;opacity:0;animation:driftR 9s linear .5s both}
+#splash .c3:before{width:88px;height:88px;left:36px;top:-40px}
+#splash .c3:after{width:64px;height:64px;right:28px;top:-26px}
+#splash[data-wx="cloudy"] .c3,#splash[data-wx="rain"] .c3{opacity:.75}
+@keyframes driftR{to{transform:translateX(165vw)}}
+@keyframes driftL{to{transform:translateX(-155vw)}}
+#splash .rain{position:absolute;inset:0;opacity:0;transition:opacity .8s;
+ background:repeating-linear-gradient(105deg,transparent 0 46px,rgba(70,120,160,.45) 46px 48px,transparent 48px 92px);
+ background-size:200px 200px;animation:rainFall .55s linear infinite}
+#splash[data-wx="rain"] .rain{opacity:1}
+@keyframes rainFall{to{background-position:-52px 200px}}
+#splash svg.mountains{position:absolute;inset:auto 0 0 0;width:100%;height:50%}
+#splash .fog{position:absolute;left:0;right:0;bottom:23%;height:90px;
  background:linear-gradient(180deg,transparent,rgba(253,248,236,.55),transparent);filter:blur(6px);
  animation:fogMove 5s ease-in-out infinite alternate}
 @keyframes fogMove{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
 #splash .bird{position:absolute;color:#33302a;font-weight:700;animation:birdFly 6s ease-in-out both}
-#splash .b1{left:16%;top:26%;font-size:30px}
-#splash .b2{left:28%;top:32%;font-size:22px;animation-delay:.4s}
+#splash[data-wx="rain"] .bird{display:none}
+#splash .b1{left:15%;top:24%;font-size:30px}
+#splash .b2{left:27%;top:30%;font-size:22px;animation-delay:.4s}
 @keyframes birdFly{to{transform:translate(46vw,-56px)}}
-#splash .leaf{position:absolute;width:20px;height:12px;background:#5b8c5a;border-radius:100% 0 100% 0;opacity:.85}
-#splash .l1{left:14%;top:44%;animation:leaf1 5s ease-in-out both}
-#splash .l2{left:42%;top:38%;background:#b06a3b;animation:leaf2 5.4s ease-in-out .3s both}
-@keyframes leaf1{to{transform:translate(44vw,34vh) rotate(300deg)}}
-@keyframes leaf2{to{transform:translate(34vw,40vh) rotate(-260deg)}}
-#splash .title{position:absolute;right:7%;top:7%;writing-mode:vertical-rl;
- font-size:clamp(44px,11vw,76px);font-weight:900;letter-spacing:.18em;color:#33302a;
+#splash .leaf{position:absolute;width:20px;height:12px;background:#5b8c5a;border-radius:100% 0 100% 0;opacity:0}
+#splash[data-cold="1"] .leaf{opacity:.85}
+#splash .l1{left:13%;top:42%;animation:leaf1 5s ease-in-out both}
+#splash .l2{left:40%;top:36%;background:#b06a3b;animation:leaf2 5.4s ease-in-out .3s both}
+#splash .l3{left:60%;top:46%;animation:leaf1 5.8s ease-in-out .6s both}
+@keyframes leaf1{to{transform:translate(42vw,32vh) rotate(300deg)}}
+@keyframes leaf2{to{transform:translate(32vw,38vh) rotate(-260deg)}}
+#splash .title{position:absolute;right:6%;top:6%;writing-mode:vertical-rl;
+ font-size:clamp(42px,10.5vw,72px);font-weight:900;letter-spacing:.18em;color:#33302a;
  text-shadow:0 2px 0 rgba(253,248,236,.7);animation:fadeDown 1.1s ease-out .4s both}
-#splash .subtitle{position:absolute;right:calc(7% + clamp(64px,15vw,104px));top:9%;writing-mode:vertical-rl;
- font-size:clamp(17px,4.4vw,26px);letter-spacing:.42em;color:#b06a3b;animation:fadeDown .9s ease-out .25s both}
+#splash .subtitle{position:absolute;right:calc(6% + clamp(60px,14vw,98px));top:8%;writing-mode:vertical-rl;
+ font-size:clamp(16px,4.2vw,24px);letter-spacing:.4em;color:#b06a3b;animation:fadeDown .9s ease-out .25s both}
 @keyframes fadeDown{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:none}}
-#splash .seal{position:absolute;right:calc(7% + 6px);top:calc(7% + clamp(330px,80vw,560px));
- width:56px;height:56px;background:#c0392b;color:#fdf8ec;font-size:22px;font-weight:900;
+#splash .seal{position:absolute;right:calc(6% + 4px);top:calc(6% + clamp(315px,76vw,530px));
+ width:54px;height:54px;background:#c0392b;color:#fdf8ec;font-size:21px;font-weight:900;
  display:flex;align-items:center;justify-content:center;border-radius:8px;writing-mode:vertical-rl;
  letter-spacing:.1em;box-shadow:0 4px 14px rgba(192,57,43,.35);animation:stamp .45s ease-in 1.5s both}
 @keyframes stamp{from{opacity:0;transform:scale(1.8) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
-#splash .skip{position:absolute;left:0;right:0;bottom:26px;text-align:center;
+#splash .live{position:absolute;left:7%;bottom:19%;color:#33302a;animation:fadeUp 1s ease-out 1s both}
+#splash .live .temp{font-size:clamp(64px,17vw,110px);font-weight:900;line-height:1}
+#splash .live .temp small{font-size:.42em;font-weight:700}
+#splash .live .cond{font-size:clamp(20px,5.4vw,30px);font-weight:700;color:#2e6f73;letter-spacing:.08em;margin-top:6px}
+#splash .live .meta{font-family:"Noto Sans TC",sans-serif;font-size:clamp(13px,3.6vw,16px);color:#7a6f57;margin-top:6px;letter-spacing:.05em}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+#splash .skip{position:absolute;left:0;right:0;bottom:24px;text-align:center;
  font-family:"Noto Sans TC",sans-serif;font-size:13px;letter-spacing:.3em;color:#7a6f57;
  animation:fadeDown .8s ease-out 1s both}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
 </style></head>
   <body>
-<div id="splash" role="presentation" aria-hidden="true">
-<div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+<div id="splash" data-wx="sunny" role="presentation" aria-hidden="true">
+<div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
 <svg class="mountains" viewBox="0 0 1080 700" preserveAspectRatio="none">
 <path d="M0,220 Q240,80 480,180 T1080,120 V700 H0 Z" fill="#7fb3a8" opacity=".55"/>
 <path d="M0,340 Q300,200 600,310 T1080,260 V700 H0 Z" fill="#5b8c5a" opacity=".65"/>
 <path d="M0,500 Q360,380 720,480 T1080,440 V700 H0 Z" fill="#2e6f73" opacity=".8"/>
 <path d="M0,640 Q400,560 1080,620 V700 H0 Z" fill="#24585c"/></svg>
-<div class="fog"></div><div class="bird b1">⌒⌒</div><div class="bird b2">⌒⌒</div>
-<div class="leaf l1"></div><div class="leaf l2"></div>
-<div class="subtitle">今日臺南</div><div class="title">預防科氣象站</div>
-<div class="seal">氣象</div><div class="skip">輕點跳過</div></div>
+<div class="fog"></div><div class="rain"></div>
+<div class="bird b1">⌒⌒</div><div class="bird b2">⌒⌒</div>
+<div class="leaf l1"></div><div class="leaf l2"></div><div class="leaf l3"></div>
+<div class="subtitle" id="splashSub">今日臺南</div><div class="title">預防科氣象站</div>
+<div class="seal">氣象</div>
+<div class="live"><div class="temp"><span id="splashTemp">--</span><small>°C</small></div>
+<div class="cond" id="splashCond">讀取即時天氣中</div>
+<div class="meta" id="splashMeta">中央氣象署資料載入中</div></div>
+<div class="skip">輕點跳過</div></div>
 <script>
 (function(){var s=document.getElementById("splash");if(!s)return;
 if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){s.remove();return;}
-var done=false;function close(){if(done)return;done=true;s.classList.add("hide");
+var done=false,start=Date.now();
+function close(){if(done)return;done=true;s.classList.add("hide");
 setTimeout(function(){if(s.parentNode)s.remove();},750);}
 s.addEventListener("click",close);s.addEventListener("touchstart",close,{passive:true});
-setTimeout(close,3400);})();
+setTimeout(close,5200);
+function scheduleClose(){var wait=Math.max(3400-(Date.now()-start),900);setTimeout(close,wait);}
+function setLive(temp,cond,meta,wx,cold){
+ document.getElementById("splashTemp").textContent=temp;
+ document.getElementById("splashCond").textContent=cond;
+ document.getElementById("splashMeta").textContent=meta;
+ document.getElementById("splashSub").textContent="今日臺南・"+cond;
+ s.setAttribute("data-wx",wx);if(cold)s.setAttribute("data-cold","1");}
+var GAS="https://script.google.com/macros/s/AKfycbwNJs-Z1LdMH-ri_QC75-9Iq3Pg1mD5nIhrwww1hNt7zEODmc6Jc__ghnergOl4XhGBBg/exec";
+var ctrl=("AbortController" in window)?new AbortController():null;
+var timer=setTimeout(function(){if(ctrl)ctrl.abort();},2600);
+fetch(GAS,ctrl?{signal:ctrl.signal}:{}).then(function(r){return r.json();}).then(function(d){
+ clearTimeout(timer);
+ var fc=d.datasets["F-C0032-001"].records.location[0].weatherElement;
+ function el(n){for(var i=0;i<fc.length;i++)if(fc[i].elementName===n)return fc[i].time[0].parameter.parameterName;return "";}
+ var wx=el("Wx"),pop=el("PoP"),minT=el("MinT"),maxT=el("MaxT");
+ var st=d.datasets["O-A0001-001"].records.Station,sum=0,n=0,rain=0,obs="";
+ for(var i=0;i<st.length;i++){var we=st[i].WeatherElement,t=parseFloat(we.AirTemperature);
+  if(t>-50&&t<50){sum+=t;n++;}
+  var pr=parseFloat(we.Now&&we.Now.Precipitation);if(pr>0)rain++;
+  if(st[i].ObsTime&&st[i].ObsTime.DateTime)obs=st[i].ObsTime.DateTime;}
+ var temp=n?Math.round(sum/n*10)/10:null;
+ var kind="sunny";
+ if(wx.indexOf("雨")>=0||rain>=3)kind="rain";
+ else if(wx.indexOf("陰")>=0||wx==="多雲")kind="cloudy";
+ else if(temp!==null&&temp>=30)kind="hot";
+ var hh=obs?obs.slice(11,16):"";
+ setLive(temp===null?"--":temp,wx||"臺南天氣",
+  "今日 "+minT+"° – "+maxT+"°　降雨機率 "+pop+"%"+(hh?"　測站 "+hh+" 實測平均":"")+"・中央氣象署",
+  kind,temp!==null&&temp<=20);
+ scheduleClose();
+}).catch(function(){clearTimeout(timer);
+ setLive("--","臺南天氣","即時資料暫時讀不到，進入後見完整數據", "cloudy",false);
+ scheduleClose();});
+})();
 </script>
+
 <style>
 .pwa-wrap{max-width:56rem;margin:0 auto;padding:16px 16px 0}
 @media(min-width:640px){.pwa-wrap{padding:20px 24px 0}}
