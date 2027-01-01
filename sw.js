@@ -1,6 +1,6 @@
 // 預防科氣象站 service worker：讓瀏覽器判定可安裝（beforeinstallprompt），
 // 並提供離線時的基本外殼。天氣資料一律走網路，不快取 API 回應。
-var CACHE = "yufang-weather-v3";
+var CACHE = "yufang-weather-v4";
 // sw.js 在網站根目錄（GitHub Pages）時 BASE="./"；在本頁 assets/ 內時 BASE="../"
 var BASE = self.location.pathname.indexOf("/assets/sw.js") >= 0 ? "../" : "./";
 var SHELL = [BASE, BASE + "icon-192.png", BASE + "icon-512.png", BASE + "apple-touch-icon.png", BASE + "manifest.webmanifest"];
@@ -35,7 +35,7 @@ self.addEventListener("fetch", function (event) {
   if (req.mode === "navigate") {
     // 頁面：網路優先，離線才用快取外殼
     event.respondWith(
-      fetch(req)
+      fetch(req.url,{cache:"no-store"})
         .then(function (res) {
           var copy = res.clone();
           caches.open(CACHE).then(function (cache) { cache.put(BASE, copy); });

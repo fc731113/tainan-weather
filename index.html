@@ -150,14 +150,14 @@ button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{
 <div class="live"><div class="temp"><span id="splashTemp">--</span><small>°C</small></div>
 <div class="cond" id="splashCond">讀取即時天氣中</div>
 <div class="meta" id="splashMeta">中央氣象署資料載入中</div></div>
-<div class="skip">輕點跳過</div></div>
+<div class="skip">輕點跳過・新版開場 v4</div></div>
 <script>
 (function(){var s=document.getElementById("splash");if(!s)return;
 if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){s.remove();return;}
 var done=false,start=Date.now();
 function close(){if(done)return;done=true;s.classList.add("hide");
 setTimeout(function(){if(s.parentNode)s.remove();},750);}
-s.addEventListener("click",close);s.addEventListener("touchstart",close,{passive:true});
+s.addEventListener("click",function(){if(Date.now()-start>900)close();});
 setTimeout(close,5200);
 function scheduleClose(){var wait=Math.max(3400-(Date.now()-start),900);setTimeout(close,wait);}
 function setLive(temp,cond,meta,wx,cold){
