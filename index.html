@@ -26,7 +26,7 @@
     return origFetch(input,init);
   };
   var start=Date.now(),banner=null;
-  function stillLoading(){return document.body&&document.body.textContent.indexOf("載入天氣資料中")>=0;}
+  function dataReady(){return document.body&&/37\s*區/.test(document.body.textContent)&&document.body.textContent.indexOf("km/h")>=0;}function stillLoading(){return document.body&&!dataReady()&&document.body.textContent.indexOf("載入天氣資料中")>=0;}
   function showBanner(){
     if(banner)return;
     banner=document.createElement("div");
@@ -113,135 +113,324 @@ button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{
   section,article{border-radius:16px}
 }
 html,body{background:#f6efdd!important;color:#33302a!important}canvas{background:#f7f0dc}
-</style><style id="splash-v2">
-#splash{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
- background:linear-gradient(180deg,#bfe0e2 0%,#e8ecd2 42%,#f6efdd 78%);
- font-family:"Noto Serif TC","Songti TC",serif;transition:opacity .7s ease}
-#splash.hide{opacity:0;pointer-events:none}
-#splash .sun{position:absolute;left:10%;top:8%;width:150px;height:150px;border-radius:50%;
- background:radial-gradient(circle,#fff3c4 0%,#ffd166 55%,rgba(255,209,102,0) 72%);
- animation:sunIn 1.6s ease-out both,sunPulse 2.4s ease-in-out 1.6s infinite alternate}
-#splash[data-wx="cloudy"] .sun,#splash[data-wx="rain"] .sun{opacity:.35;filter:grayscale(.4)}
-#splash[data-wx="hot"] .sun{width:190px;height:190px}
-@keyframes sunIn{from{transform:scale(.6);opacity:0}to{transform:scale(1)}}
+</style><style id="splash-v7">
+#splash{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;color:#33302a;
+ background:linear-gradient(180deg,#a8d8dc 0%,#cfe3cf 34%,#f3e8c8 62%,#f6efdd 100%);
+ font-family:"Noto Serif TC","Songti TC",serif;transition:opacity .8s ease,transform .8s ease,filter .8s ease}
+#splash.hide{opacity:0;pointer-events:none;transform:scale(1.04);filter:blur(3px)}
+#splash .rays{position:absolute;left:-6%;top:-14%;width:340px;height:340px;border-radius:50%;opacity:.55;
+ background:repeating-conic-gradient(from 0deg,rgba(255,209,102,.5) 0 6deg,transparent 6deg 18deg);
+ -webkit-mask:radial-gradient(circle,#000 0 34%,transparent 68%);mask:radial-gradient(circle,#000 0 34%,transparent 68%);
+ animation:raysSpin 26s linear infinite}
+#splash[data-wx="cloudy"] .rays,#splash[data-wx="rain"] .rays{opacity:.12}
+@keyframes raysSpin{to{transform:rotate(360deg)}}
+#splash .sun{position:absolute;left:9%;top:6%;width:138px;height:138px;border-radius:50%;
+ background:radial-gradient(circle,#fff8d6 0%,#ffe29a 42%,#ffd166 62%,rgba(255,209,102,0) 74%);
+ animation:sunIn 1.6s cubic-bezier(.2,.9,.3,1.2) both,sunPulse 2.6s ease-in-out 1.6s infinite alternate}
+#splash[data-wx="cloudy"] .sun,#splash[data-wx="rain"] .sun{opacity:.38;filter:grayscale(.45)}
+#splash[data-wx="hot"] .sun{width:178px;height:178px}
+@keyframes sunIn{from{transform:translateY(46px) scale(.55);opacity:0}to{transform:none;opacity:1}}
 @keyframes sunPulse{from{transform:scale(1)}to{transform:scale(1.07)}}
-#splash .cloud{position:absolute;background:rgba(253,248,236,.92);border-radius:999px;filter:blur(2px)}
-#splash[data-wx="rain"] .cloud{background:rgba(190,198,200,.92)}
+#splash .cloud{position:absolute;background:rgba(253,248,236,.94);border-radius:999px;filter:blur(1.5px);will-change:transform}
+#splash[data-wx="rain"] .cloud{background:rgba(178,190,194,.95)}
 #splash .cloud:before,#splash .cloud:after{content:"";position:absolute;background:inherit;border-radius:50%}
-#splash .c1{left:-40%;top:15%;width:300px;height:72px;animation:driftR 7s linear both}
-#splash .c1:before{width:130px;height:130px;left:52px;top:-60px}
-#splash .c1:after{width:96px;height:96px;right:44px;top:-42px}
-#splash .c2{right:-35%;top:27%;width:240px;height:60px;opacity:.85;animation:driftL 8s linear both}
-#splash .c2:before{width:104px;height:104px;left:40px;top:-48px}
-#splash .c2:after{width:78px;height:78px;right:34px;top:-32px}
-#splash .c3{left:-30%;top:36%;width:200px;height:50px;opacity:0;animation:driftR 9s linear .5s both}
-#splash .c3:before{width:88px;height:88px;left:36px;top:-40px}
-#splash .c3:after{width:64px;height:64px;right:28px;top:-26px}
-#splash[data-wx="cloudy"] .c3,#splash[data-wx="rain"] .c3{opacity:.75}
-@keyframes driftR{to{transform:translateX(165vw)}}
-@keyframes driftL{to{transform:translateX(-155vw)}}
-#splash .rain{position:absolute;inset:0;opacity:0;transition:opacity .8s;
- background:repeating-linear-gradient(105deg,transparent 0 46px,rgba(70,120,160,.45) 46px 48px,transparent 48px 92px);
- background-size:200px 200px;animation:rainFall .55s linear infinite}
+#splash .c1{left:-45%;top:11%;width:300px;height:70px;animation:driftR 8s linear both}
+#splash .c1:before{width:128px;height:128px;left:50px;top:-58px}
+#splash .c1:after{width:94px;height:94px;right:42px;top:-40px}
+#splash .c2{right:-40%;top:22%;width:238px;height:58px;opacity:.88;animation:driftL 10s linear both}
+#splash .c2:before{width:102px;height:102px;left:38px;top:-46px}
+#splash .c2:after{width:76px;height:76px;right:32px;top:-30px}
+#splash .c3{left:-35%;top:31%;width:196px;height:48px;opacity:.35;animation:driftR 12s linear .6s both}
+#splash .c3:before{width:86px;height:86px;left:34px;top:-38px}
+#splash .c3:after{width:62px;height:62px;right:26px;top:-24px}
+#splash[data-wx="cloudy"] .c3,#splash[data-wx="rain"] .c3{opacity:.8}
+@keyframes driftR{to{transform:translateX(175vw)}}
+@keyframes driftL{to{transform:translateX(-165vw)}}
+#splash svg.mountains{position:absolute;left:0;right:0;top:17%;width:100%;height:46%}
+#splash .mFar{animation:parFar 7s ease-in-out infinite alternate}
+#splash .mMid{animation:parMid 7s ease-in-out infinite alternate}
+#splash .mNear{animation:parNear 7s ease-in-out infinite alternate}
+@keyframes parFar{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+@keyframes parMid{from{transform:translateX(10px)}to{transform:translateX(-10px)}}
+@keyframes parNear{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+#splash .fog{position:absolute;left:-10%;right:-10%;height:74px;filter:blur(7px);pointer-events:none;
+ background:linear-gradient(180deg,transparent,rgba(253,248,236,.62),transparent)}
+#splash .fog1{top:42%;animation:fogMove 5.5s ease-in-out infinite alternate}
+#splash .fog2{top:52%;opacity:.7;animation:fogMove 7s ease-in-out infinite alternate-reverse}
+@keyframes fogMove{from{transform:translateX(-42px)}to{transform:translateX(42px)}}
+#splash .water{position:absolute;left:0;right:0;top:57%;height:9%;overflow:hidden;opacity:.85;
+ background:linear-gradient(180deg,rgba(127,179,168,.55),rgba(46,111,115,.28) 70%,transparent)}
+#splash .water:before{content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(178deg,transparent 0 9px,rgba(253,248,236,.5) 9px 10px,transparent 10px 19px);
+ animation:ripple 2.8s linear infinite}
+#splash .water:after{content:"";position:absolute;left:12%;top:0;width:110px;height:100%;
+ background:linear-gradient(180deg,rgba(255,209,102,.65),transparent);filter:blur(9px);animation:glitter 2.2s ease-in-out infinite alternate}
+@keyframes ripple{to{background-position:0 19px}}
+@keyframes glitter{from{opacity:.45;transform:translateX(-8px)}to{opacity:.95;transform:translateX(10px)}}
+#splash .rain{position:absolute;inset:0;opacity:0;transition:opacity .8s;pointer-events:none;
+ background:repeating-linear-gradient(105deg,transparent 0 42px,rgba(70,120,160,.5) 42px 44px,transparent 44px 86px);
+ background-size:190px 190px;animation:rainFall .5s linear infinite}
 #splash[data-wx="rain"] .rain{opacity:1}
-@keyframes rainFall{to{background-position:-52px 200px}}
-#splash svg.mountains{position:absolute;inset:auto 0 0 0;width:100%;height:50%}
-#splash .fog{position:absolute;left:0;right:0;bottom:23%;height:90px;
- background:linear-gradient(180deg,transparent,rgba(253,248,236,.55),transparent);filter:blur(6px);
- animation:fogMove 5s ease-in-out infinite alternate}
-@keyframes fogMove{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
-#splash .bird{position:absolute;color:#33302a;font-weight:700;animation:birdFly 6s ease-in-out both}
+@keyframes rainFall{to{background-position:-50px 190px}}
+#splash .bird{position:absolute;color:#33302a;font-weight:900;animation:birdFly 7s ease-in-out both;will-change:transform}
+#splash .bird i{display:inline-block;font-style:normal;animation:flap .55s ease-in-out infinite alternate}
 #splash[data-wx="rain"] .bird{display:none}
-#splash .b1{left:15%;top:24%;font-size:30px}
-#splash .b2{left:27%;top:30%;font-size:22px;animation-delay:.4s}
-@keyframes birdFly{to{transform:translate(46vw,-56px)}}
-#splash .leaf{position:absolute;width:20px;height:12px;background:#5b8c5a;border-radius:100% 0 100% 0;opacity:0}
-#splash[data-cold="1"] .leaf{opacity:.85}
-#splash .l1{left:13%;top:42%;animation:leaf1 5s ease-in-out both}
-#splash .l2{left:40%;top:36%;background:#b06a3b;animation:leaf2 5.4s ease-in-out .3s both}
-#splash .l3{left:60%;top:46%;animation:leaf1 5.8s ease-in-out .6s both}
-@keyframes leaf1{to{transform:translate(42vw,32vh) rotate(300deg)}}
-@keyframes leaf2{to{transform:translate(32vw,38vh) rotate(-260deg)}}
-#splash .title{position:absolute;right:6%;top:6%;writing-mode:vertical-rl;
- font-size:clamp(42px,10.5vw,72px);font-weight:900;letter-spacing:.18em;color:#33302a;
- text-shadow:0 2px 0 rgba(253,248,236,.7);animation:fadeDown 1.1s ease-out .4s both}
-#splash .subtitle{position:absolute;right:calc(6% + clamp(60px,14vw,98px));top:8%;writing-mode:vertical-rl;
- font-size:clamp(16px,4.2vw,24px);letter-spacing:.4em;color:#b06a3b;animation:fadeDown .9s ease-out .25s both}
-@keyframes fadeDown{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:none}}
-#splash .seal{position:absolute;right:calc(6% + 4px);top:calc(6% + clamp(315px,76vw,530px));
- width:54px;height:54px;background:#c0392b;color:#fdf8ec;font-size:21px;font-weight:900;
- display:flex;align-items:center;justify-content:center;border-radius:8px;writing-mode:vertical-rl;
- letter-spacing:.1em;box-shadow:0 4px 14px rgba(192,57,43,.35);animation:stamp .45s ease-in 1.5s both}
-@keyframes stamp{from{opacity:0;transform:scale(1.8) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
-#splash .live{position:absolute;left:7%;bottom:19%;color:#33302a;animation:fadeUp 1s ease-out 1s both}
-#splash .live .temp{font-size:clamp(64px,17vw,110px);font-weight:900;line-height:1}
-#splash .live .temp small{font-size:.42em;font-weight:700}
-#splash .live .cond{font-size:clamp(20px,5.4vw,30px);font-weight:700;color:#2e6f73;letter-spacing:.08em;margin-top:6px}
-#splash .live .meta{font-family:"Noto Sans TC",sans-serif;font-size:clamp(13px,3.6vw,16px);color:#7a6f57;margin-top:6px;letter-spacing:.05em}
-@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
-#splash .skip{position:absolute;left:0;right:0;bottom:24px;text-align:center;
- font-family:"Noto Sans TC",sans-serif;font-size:13px;letter-spacing:.3em;color:#7a6f57;
- animation:fadeDown .8s ease-out 1s both}
-@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important}}
+#splash .b1{left:12%;top:20%;font-size:28px}
+#splash .b2{left:24%;top:26%;font-size:20px;animation-delay:.5s}
+#splash .b3{left:5%;top:29%;font-size:16px;animation-delay:1s}
+@keyframes birdFly{to{transform:translate(52vw,-64px)}}
+@keyframes flap{from{transform:scaleY(.55)}to{transform:scaleY(1.15)}}
+#splash .leaf{position:absolute;width:19px;height:11px;background:#5b8c5a;border-radius:100% 0 100% 0;opacity:0;will-change:transform}
+#splash[data-cold="1"] .leaf{opacity:.9}
+#splash .l1{left:10%;top:38%;animation:leaf1 5.4s ease-in-out both}
+#splash .l2{left:36%;top:33%;background:#b06a3b;animation:leaf2 5.8s ease-in-out .3s both}
+#splash .l3{left:56%;top:42%;animation:leaf1 6.2s ease-in-out .6s both}
+#splash .l4{left:22%;top:47%;background:#c98a4b;animation:leaf2 6.6s ease-in-out .9s both}
+@keyframes leaf1{0%{transform:none}45%{transform:translate(20vw,13vh) rotate(160deg)}70%{transform:translate(30vw,20vh) rotate(230deg)}100%{transform:translate(44vw,30vh) rotate(330deg)}}
+@keyframes leaf2{0%{transform:none}50%{transform:translate(16vw,16vh) rotate(-140deg)}100%{transform:translate(34vw,34vh) rotate(-290deg)}}
+#splash .title{position:absolute;right:5.5%;top:4.5%;writing-mode:vertical-rl;
+ font-size:clamp(38px,10vw,66px);font-weight:900;letter-spacing:.16em;line-height:1.08;
+ text-shadow:0 2px 0 rgba(253,248,236,.75)}
+#splash .title span{display:inline-block;opacity:0;animation:charIn .7s cubic-bezier(.2,.9,.3,1.25) both}
+#splash .title span:nth-child(1){animation-delay:.25s}#splash .title span:nth-child(2){animation-delay:.42s}
+#splash .title span:nth-child(3){animation-delay:.59s}#splash .title span:nth-child(4){animation-delay:.76s}
+#splash .title span:nth-child(5){animation-delay:.93s}#splash .title span:nth-child(6){animation-delay:1.1s}
+#splash .title span:nth-child(7){animation-delay:1.27s}
+@keyframes charIn{from{opacity:0;transform:translateY(-22px) scale(1.25);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+#splash .subtitle{position:absolute;right:calc(5.5% + clamp(54px,13vw,90px));top:6%;writing-mode:vertical-rl;
+ font-size:clamp(15px,4vw,22px);letter-spacing:.38em;color:#b06a3b;animation:fadeDown .9s ease-out .2s both}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+#splash .sealWrap{position:absolute;right:calc(5.5% + 2px);top:calc(4.5% + clamp(292px,70vw,488px));width:54px;height:54px}
+#splash .seal{position:absolute;inset:0;background:#c0392b;color:#fdf8ec;font-size:20px;font-weight:900;
+ display:flex;align-items:center;justify-content:center;border-radius:9px;writing-mode:vertical-rl;letter-spacing:.1em;
+ box-shadow:0 5px 16px rgba(192,57,43,.4);animation:stamp .5s cubic-bezier(.2,1.4,.4,1) 1.65s both}
+#splash .inkRing{position:absolute;inset:-7px;border:3px solid rgba(192,57,43,.55);border-radius:14px;opacity:0;
+ animation:inkSpread 1.15s ease-out 1.95s both}
+#splash .inkRing2{inset:-13px;border-width:2px;animation-delay:2.12s}
+@keyframes stamp{0%{opacity:0;transform:scale(2.1) rotate(-10deg)}60%{opacity:1;transform:scale(.92) rotate(1deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes inkSpread{0%{opacity:.85;transform:scale(.72)}100%{opacity:0;transform:scale(1.55)}}
+#splash .panel{position:absolute;left:4.5%;right:4.5%;bottom:34px;max-height:52dvh;overflow:hidden;
+ background:linear-gradient(180deg,rgba(253,248,236,.92),rgba(246,239,221,.94));
+ border:1.5px solid rgba(51,48,42,.55);border-radius:22px 26px 20px 28px/26px 20px 28px 22px;
+ box-shadow:0 14px 34px rgba(74,59,42,.24),inset 0 1px 0 #fffdf4;padding:13px 16px 11px;
+ animation:panelUp 1s cubic-bezier(.2,.9,.3,1) .85s both;backdrop-filter:blur(3px)}
+@keyframes panelUp{from{opacity:0;transform:translateY(52px)}to{opacity:1;transform:none}}
+#splash .row1{display:flex;align-items:flex-end;gap:14px}
+#splash .temp{font-size:clamp(52px,14.5vw,84px);font-weight:900;line-height:.95;font-variant-numeric:tabular-nums}
+#splash .temp small{font-size:.4em;font-weight:700}
+#splash .condWrap{padding-bottom:4px;min-width:0}
+#splash .cond{font-size:clamp(19px,5.2vw,28px);font-weight:800;color:#2e6f73;letter-spacing:.07em;white-space:nowrap}
+#splash .meta{font-family:"Noto Sans TC",sans-serif;font-size:clamp(12px,3.4vw,15px);color:#7a6f57;margin-top:3px;letter-spacing:.03em}
+#splash .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:11px}
+#splash .chip{background:rgba(255,253,244,.78);border:1px solid rgba(122,111,87,.42);border-radius:13px;
+ padding:6px 4px 5px;text-align:center;opacity:0;animation:chipIn .55s ease-out both}
+#splash .chip:nth-child(1){animation-delay:1.55s}#splash .chip:nth-child(2){animation-delay:1.7s}
+#splash .chip:nth-child(3){animation-delay:1.85s}#splash .chip:nth-child(4){animation-delay:2s}
+@keyframes chipIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+#splash .chip b{display:block;font-family:"Noto Sans TC",sans-serif;font-size:11px;font-weight:700;color:#b06a3b;letter-spacing:.14em}
+#splash .chip span{display:block;font-family:"Noto Sans TC",sans-serif;font-size:clamp(13px,3.8vw,17px);font-weight:800;margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#splash .trendWrap{margin-top:9px;opacity:0;animation:chipIn .6s ease-out 2.25s both}
+#splash .trendHead{display:flex;justify-content:space-between;font-family:"Noto Sans TC",sans-serif;
+ font-size:11.5px;font-weight:700;color:#7a6f57;letter-spacing:.12em}
+#splash svg.trend{width:100%;height:52px;display:block;margin-top:1px}
+#splash .trendLine{stroke-dasharray:640;stroke-dashoffset:640;animation:drawLine 1.7s ease-out 2.45s both}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+#splash .trendDot{opacity:0;animation:dotIn .4s ease-out both}
+@keyframes dotIn{from{opacity:0}to{opacity:1}}
+#splash .lines{margin-top:7px;font-family:"Noto Sans TC",sans-serif;font-size:clamp(12.5px,3.6vw,15px);line-height:1.5}
+#splash .alert{font-weight:800;color:#24585c}
+#splash .alert.warn{color:#c0392b}
+#splash .drink{color:#7a4a21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#splash .sunLine{color:#7a6f57;font-size:.92em}
+#splash .skip{position:absolute;left:0;right:0;bottom:9px;text-align:center;
+ font-family:"Noto Sans TC",sans-serif;font-size:12.5px;letter-spacing:.3em;color:#7a6f57;
+ animation:fadeDown .8s ease-out 1.2s both}
+@media (max-height:700px){#splash .panel{bottom:30px;padding:10px 14px 9px}#splash svg.trend{height:40px}
+ #splash .temp{font-size:clamp(44px,12vw,64px)}#splash .sealWrap{display:none}}
+@media (min-width:760px){#splash .panel{left:50%;right:auto;width:560px;transform:translateX(-50%)}
+ @keyframes panelUp{from{opacity:0;transform:translate(-50%,52px)}to{opacity:1;transform:translate(-50%,0)}}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.35s!important;animation-delay:0s!important}
+ #splash .cloud,#splash .bird,#splash .leaf{animation:none!important}}
 </style></head>
   <body>
 <div id="splash" data-wx="sunny" role="presentation" aria-hidden="true">
-<div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
-<svg class="mountains" viewBox="0 0 1080 700" preserveAspectRatio="none">
-<path d="M0,220 Q240,80 480,180 T1080,120 V700 H0 Z" fill="#7fb3a8" opacity=".55"/>
-<path d="M0,340 Q300,200 600,310 T1080,260 V700 H0 Z" fill="#5b8c5a" opacity=".65"/>
-<path d="M0,500 Q360,380 720,480 T1080,440 V700 H0 Z" fill="#2e6f73" opacity=".8"/>
-<path d="M0,640 Q400,560 1080,620 V700 H0 Z" fill="#24585c"/></svg>
-<div class="fog"></div><div class="rain"></div>
-<div class="bird b1">⌒⌒</div><div class="bird b2">⌒⌒</div>
-<div class="leaf l1"></div><div class="leaf l2"></div><div class="leaf l3"></div>
-<div class="subtitle" id="splashSub">今日臺南</div><div class="title">預防科氣象站</div>
-<div class="seal">氣象</div>
-<div class="live"><div class="temp"><span id="splashTemp">--</span><small>°C</small></div>
-<div class="cond" id="splashCond">讀取即時天氣中</div>
-<div class="meta" id="splashMeta">中央氣象署資料載入中</div></div>
-<div class="skip">輕點跳過・新版開場 v6</div></div>
+<div class="rays"></div><div class="sun"></div>
+<div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+<svg class="mountains" viewBox="0 0 1080 560" preserveAspectRatio="none" aria-hidden="true">
+<g class="mFar"><path d="M-40,210 Q220,60 470,160 T1120,100 V560 H-40 Z" fill="#8fbcb2" opacity=".5"/>
+<path d="M120,150 l26,-34 24,30 M700,120 l24,-30 22,27" stroke="#fdf8ec" stroke-width="7" fill="none" opacity=".75" stroke-linecap="round"/></g>
+<g class="mMid"><path d="M-40,320 Q280,180 580,290 T1120,240 V560 H-40 Z" fill="#5b8c5a" opacity=".62"/>
+<path d="M180,300 q14,-42 30,0 M840,272 q13,-38 28,0" stroke="#2e6f73" stroke-width="6" fill="none" opacity=".55" stroke-linecap="round"/></g>
+<g class="mNear"><path d="M-40,450 Q340,340 700,430 T1120,400 V560 H-40 Z" fill="#2e6f73" opacity=".82"/>
+<path d="M-40,530 Q400,465 1120,515 V560 H-40 Z" fill="#24585c"/></g></svg>
+<div class="water"></div><div class="fog fog1"></div><div class="fog fog2"></div><div class="rain"></div>
+<div class="bird b1"><i>⌒⌒</i></div><div class="bird b2"><i>⌒⌒</i></div><div class="bird b3"><i>⌒⌒</i></div>
+<div class="leaf l1"></div><div class="leaf l2"></div><div class="leaf l3"></div><div class="leaf l4"></div>
+<div class="subtitle" id="splashSub">今日臺南</div>
+<div class="title"><span>預</span><span>防</span><span>科</span><span>氣</span><span>象</span><span>站</span></div>
+<div class="sealWrap"><div class="inkRing"></div><div class="inkRing inkRing2"></div><div class="seal">氣象</div></div>
+<div class="panel">
+ <div class="row1"><div class="temp"><span id="splashTemp">--</span><small>°C</small></div>
+ <div class="condWrap"><div class="cond" id="splashCond">讀取即時天氣中</div>
+ <div class="meta" id="splashMeta">中央氣象署資料載入中</div></div></div>
+ <div class="chips">
+  <div class="chip"><b>體感</b><span id="spFeels">--°</span></div>
+  <div class="chip"><b>風</b><span id="spWind">--</span></div>
+  <div class="chip"><b>濕度</b><span id="spHum">--%</span></div>
+  <div class="chip"><b>紫外線</b><span id="spUv">--</span></div>
+ </div>
+ <div class="trendWrap"><div class="trendHead"><span>未來6小時溫度</span><span id="spTrendNote">模式預報</span></div>
+ <svg class="trend" id="spTrend" viewBox="0 0 560 86" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+ <div class="lines">
+  <div class="alert" id="spAlert">今日提醒讀取中…</div>
+  <div class="drink" id="spDrink">安平飲料挑選中…</div>
+  <div class="sunLine" id="spSun">日出日落讀取中…</div>
+ </div>
+</div>
+<div class="skip">輕點跳過・新版開場 v7</div></div>
 <script>
 (function(){var s=document.getElementById("splash");if(!s)return;
-
 var done=false,start=Date.now();
 function close(){if(done)return;done=true;s.classList.add("hide");
-setTimeout(function(){if(s.parentNode)s.remove();},750);}
+setTimeout(function(){if(s.parentNode)s.remove();},850);}
 s.addEventListener("click",function(){if(Date.now()-start>900)close();});
 setTimeout(close,8000);
-function scheduleClose(){var wait=Math.max(6000-(Date.now()-start),900);setTimeout(close,wait);}
-function setLive(temp,cond,meta,wx,cold){
- document.getElementById("splashTemp").textContent=temp;
- document.getElementById("splashCond").textContent=cond;
- document.getElementById("splashMeta").textContent=meta;
- document.getElementById("splashSub").textContent="今日臺南・"+cond;
- s.setAttribute("data-wx",wx);if(cold)s.setAttribute("data-cold","1");}
+function scheduleClose(){var wait=Math.max(6800-(Date.now()-start),900);setTimeout(close,wait);}
+function $(id){return document.getElementById(id);}
+function num(v){var n=parseFloat(v);return isFinite(n)&&n>-90&&n<200?n:null;}
+function avg(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
+function dirName(d){var dirs=["北","東北","東","東南","南","西南","西","西北"];
+ return dirs[Math.round(((d%360)+360)%360/45)%8];}
+function countUp(el,target){
+ if(target===null){el.textContent="--";return;}
+ var t0=null,dur=1100;
+ function step(ts){if(!t0)t0=ts;var k=Math.min((ts-t0)/dur,1);
+  var e=1-Math.pow(1-k,3);el.textContent=(target*e).toFixed(1);
+  if(k<1&&!done)requestAnimationFrame(step);else el.textContent=target.toFixed(1);}
+ requestAnimationFrame(step);}
+function drawTrend(hours,temps){
+ var svg=$("spTrend");if(!svg||temps.length<2)return;
+ var min=Math.min.apply(null,temps),max=Math.max.apply(null,temps);
+ if(max-min<2){max+=1;min-=1;}
+ var W=560,H=86,padX=26,top=14,bot=24,pts=[];
+ for(var i=0;i<temps.length;i++){
+  var x=padX+i*(W-padX*2)/(temps.length-1);
+  var y=top+(max-temps[i])/(max-min)*(H-top-bot);
+  pts.push([x,y]);}
+ var d=pts.map(function(p,i){return (i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ");
+ var area=d+" L"+pts[pts.length-1][0].toFixed(1)+","+(H-bot)+" L"+pts[0][0].toFixed(1)+","+(H-bot)+" Z";
+ var out='<path d="'+area+'" fill="rgba(91,140,90,.18)"/>';
+ out+='<path class="trendLine" d="'+d+'" fill="none" stroke="#2e6f73" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+ for(var j=0;j<pts.length;j++){
+  out+='<circle class="trendDot" style="animation-delay:'+(2.55+j*.18)+'s" cx="'+pts[j][0].toFixed(1)+'" cy="'+pts[j][1].toFixed(1)+'" r="6" fill="#c0392b" stroke="#fdf8ec" stroke-width="2.5"/>';
+  out+='<text x="'+pts[j][0].toFixed(1)+'" y="'+(pts[j][1]-12).toFixed(1)+'" text-anchor="middle" font-size="19" font-weight="800" fill="#33302a" font-family="Noto Sans TC,sans-serif">'+Math.round(temps[j])+'°</text>';
+  out+='<text x="'+pts[j][0].toFixed(1)+'" y="'+(H-4)+'" text-anchor="middle" font-size="16" fill="#7a6f57" font-family="Noto Sans TC,sans-serif">'+hours[j]+'時</text>';}
+ svg.innerHTML=out;}
+function pollDrink(){
+ var tries=0;
+ (function tick(){
+  var name=$("drink-name"),shop=$("drink-shop"),chips=$("drink-chips");
+  var n=name?name.textContent.trim():"";
+  if(n&&n.indexOf("挑選")<0){
+   var sh=shop?shop.textContent.trim():"";
+   var sv="";if(chips){var m=chips.textContent.match(/建議：([^・\s]+)/);if(m)sv="・"+m[1];}
+   $("spDrink").textContent="安平這一杯："+(sh?sh+" ":"")+n+sv;return;}
+  if(++tries<22&&!done)setTimeout(tick,250);
+  else if(!done)$("spDrink").textContent="安平飲料推薦在主畫面上方，整點換一杯";
+ })();}
+pollDrink();
 var GAS="https://script.google.com/macros/s/AKfycbwNJs-Z1LdMH-ri_QC75-9Iq3Pg1mD5nIhrwww1hNt7zEODmc6Jc__ghnergOl4XhGBBg/exec";
-var ctrl=("AbortController" in window)?new AbortController():null;
-var timer=setTimeout(function(){if(ctrl)ctrl.abort();},2600);
-fetch(GAS,ctrl?{signal:ctrl.signal}:{}).then(function(r){return r.json();}).then(function(d){
- clearTimeout(timer);
- var fc=d.datasets["F-C0032-001"].records.location[0].weatherElement;
- function el(n){for(var i=0;i<fc.length;i++)if(fc[i].elementName===n)return fc[i].time[0].parameter.parameterName;return "";}
- var wx=el("Wx"),pop=el("PoP"),minT=el("MinT"),maxT=el("MaxT");
- var st=d.datasets["O-A0001-001"].records.Station,sum=0,n=0,rain=0,obs="";
- for(var i=0;i<st.length;i++){var we=st[i].WeatherElement,t=parseFloat(we.AirTemperature);
-  if(t>-50&&t<50){sum+=t;n++;}
-  var pr=parseFloat(we.Now&&we.Now.Precipitation);if(pr>0)rain++;
-  if(st[i].ObsTime&&st[i].ObsTime.DateTime)obs=st[i].ObsTime.DateTime;}
- var temp=n?Math.round(sum/n*10)/10:null;
+var OM="https://api.open-meteo.com/v1/forecast?latitude=23.02&longitude=120.19&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,uv_index&daily=sunrise,sunset,uv_index_max&timezone=Asia%2FTaipei&forecast_days=2";
+function fetchJson(url,ms){
+ return Promise.race([fetch(url).then(function(r){return r.json();}),
+  new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"));},ms);})]);}
+Promise.allSettled([fetchJson(GAS,4200),fetchJson(OM,4200)]).then(function(res){
+ var gas=res[0].status==="fulfilled"?res[0].value:null;
+ var om=res[1].status==="fulfilled"?res[1].value:null;
+ var wx="",pop=null,minT=null,maxT=null,ci="",temp=null,hum=null,windKmh=null,windDir=null,gustKmh=null,rainSt=0,obs="";
+ try{
+  var fc=gas.datasets["F-C0032-001"].records.location[0].weatherElement;
+  function el(n){for(var i=0;i<fc.length;i++)if(fc[i].elementName===n)return fc[i].time[0].parameter.parameterName;return "";}
+  wx=el("Wx");pop=num(el("PoP"));minT=num(el("MinT"));maxT=num(el("MaxT"));ci=el("CI");
+  var st=gas.datasets["O-A0001-001"].records.Station;
+  var ts=[],hs=[],ws=[],sx=0,sy=0,wn=0,gusts=[];
+  for(var i=0;i<st.length;i++){var we=st[i].WeatherElement||{};
+   var t=num(we.AirTemperature);if(t!==null&&t>-50&&t<50)ts.push(t);
+   var h=num(we.RelativeHumidity);if(h!==null&&h>=0&&h<=100)hs.push(h);
+   var w=num(we.WindSpeed),wd=num(we.WindDirection);
+   if(w!==null&&w>=0&&w<80){ws.push(w*3.6);
+    if(wd!==null&&wd>=0){var rad=wd*Math.PI/180;sx+=Math.sin(rad)*w;sy+=Math.cos(rad)*w;wn++;}}
+   var g=num(we.GustInfo&&we.GustInfo.PeakGustSpeed);
+   if(g!==null&&g>=0&&g<120)gusts.push(g*3.6);
+   var pr=num(we.Now&&we.Now.Precipitation);if(pr!==null&&pr>0)rainSt++;
+   if(st[i].ObsTime&&st[i].ObsTime.DateTime)obs=st[i].ObsTime.DateTime;}
+  temp=avg(ts);hum=avg(hs);windKmh=avg(ws);
+  if(wn)windDir=(Math.atan2(sx,sy)*180/Math.PI+360)%360;
+  if(gusts.length)gustKmh=Math.max.apply(null,gusts);
+ }catch(e){}
+ var feels=null,uv=null,uvMax=null,sunrise="",sunset="",trendH=[],trendT=[];
+ try{
+  var now=new Date(),parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hour12:false}).formatToParts(now);
+  var pv={};parts.forEach(function(p){pv[p.type]=p.value;});
+  var key=pv.year+"-"+pv.month+"-"+pv.day+"T"+String(parseInt(pv.hour,10)%24).padStart(2,"0")+":00";
+  var idx=om.hourly.time.indexOf(key);if(idx<0)idx=0;
+  feels=num(om.hourly.apparent_temperature[idx]);
+  uv=num(om.hourly.uv_index[idx]);
+  if(temp===null)temp=num(om.hourly.temperature_2m[idx]);
+  if(hum===null)hum=num(om.hourly.relative_humidity_2m[idx]);
+  if(windKmh===null)windKmh=num(om.hourly.wind_speed_10m[idx]);
+  if(windDir===null)windDir=num(om.hourly.wind_direction_10m[idx]);
+  if(pop===null)pop=num(om.hourly.precipitation_probability[idx]);
+  for(var k=idx;k<Math.min(idx+7,om.hourly.time.length);k++){
+   trendH.push(parseInt(om.hourly.time[k].slice(11,13),10));
+   trendT.push(om.hourly.temperature_2m[k]);}
+  var di=om.daily.time.indexOf(pv.year+"-"+pv.month+"-"+pv.day);if(di<0)di=0;
+  sunrise=(om.daily.sunrise[di]||"").slice(11,16);
+  sunset=(om.daily.sunset[di]||"").slice(11,16);
+  uvMax=num(om.daily.uv_index_max[di]);
+ }catch(e){}
+ if(!gas&&!om){
+  $("splashCond").textContent="臺南天氣";
+  $("splashMeta").textContent="即時資料暫時讀不到，進入後見完整數據";
+  $("spAlert").textContent="資料連線較慢，進入主畫面後會自動更新";
+  $("spSun").textContent="中央氣象署與模式資料載入中";
+  s.setAttribute("data-wx","cloudy");scheduleClose();return;}
  var kind="sunny";
- if(wx.indexOf("雨")>=0||rain>=3)kind="rain";
+ if(wx.indexOf("雨")>=0||rainSt>=3||(pop!==null&&pop>=60))kind="rain";
  else if(wx.indexOf("陰")>=0||wx==="多雲")kind="cloudy";
  else if(temp!==null&&temp>=30)kind="hot";
+ s.setAttribute("data-wx",kind);
+ if(temp!==null&&temp<=20)s.setAttribute("data-cold","1");
+ countUp($("splashTemp"),temp===null?null:Math.round(temp*10)/10);
+ $("splashCond").textContent=wx||"臺南天氣";
+ $("splashSub").textContent="今日臺南・"+(wx||"天氣");
  var hh=obs?obs.slice(11,16):"";
- setLive(temp===null?"--":temp,wx||"臺南天氣",
-  "今日 "+minT+"° – "+maxT+"°　降雨機率 "+pop+"%"+(hh?"　測站 "+hh+" 實測平均":"")+"・中央氣象署",
-  kind,temp!==null&&temp<=20);
+ $("splashMeta").textContent=
+  (minT!==null&&maxT!==null?"今日 "+minT+"° – "+maxT+"°":"")+
+  (pop!==null?"　降雨機率 "+Math.round(pop)+"%":"")+
+  (ci?"　"+ci:"")+(hh?"　測站 "+hh+" 實測平均":"")+"・中央氣象署";
+ $("spFeels").textContent=feels===null?"--°":Math.round(feels)+"°";
+ $("spWind").textContent=windKmh===null?"--":
+  (windDir===null?"":dirName(windDir)+"風 ")+Math.round(windKmh)+" km/h";
+ $("spHum").textContent=hum===null?"--%":Math.round(hum)+"%";
+ $("spUv").textContent=uv===null?"--":uv.toFixed(1)+(uvMax!==null?" / 最高"+uvMax.toFixed(0):"");
+ if(trendT.length>=2)drawTrend(trendH,trendT);
+ else $("spTrendNote").textContent="走勢資料讀取中";
+ var alert="",warn=false;
+ if(kind==="rain"||(pop!==null&&pop>=50)){alert="提醒：降雨機率高，出門帶傘、路面濕滑慢行";warn=true;}
+ else if(windKmh!==null&&(windKmh>=39||(gustKmh!==null&&gustKmh>=62))){
+  alert="提醒：風勢偏強"+(gustKmh!==null?"，陣風約 "+Math.round(gustKmh)+" km/h":"")+"，戶外招牌與輕物固定好";warn=true;}
+ else if(temp!==null&&temp<=12){alert="提醒：低溫寒冷，保暖衣物穿好，長輩注意溫差";warn=true;}
+ else if(temp!==null&&temp>=33){alert="提醒：高溫炎熱，多補水、避免長時間曝曬";warn=true;}
+ else if(uv!==null&&uv>=8){alert="提醒：紫外線過量級，防曬與遮陽不可少";warn=true;}
+ else if(hum!==null&&hum>=92){alert="提醒：濕度很高，地面易濕滑，室內留意除濕";warn=true;}
+ else if(temp!==null&&temp<=17){alert="今日偏涼，薄外套帶著，騎車加一件防風"; }
+ else alert="今日天氣平穩，安心出門，平安回家";
+ var al=$("spAlert");al.textContent=alert;if(warn)al.className="alert warn";
+ $("spSun").textContent=(sunrise&&sunset?"日出 "+sunrise+"　日落 "+sunset+"　":"")+
+  "體感・紫外線・走勢為模式預報，溫度風濕為測站實測";
  scheduleClose();
-}).catch(function(){clearTimeout(timer);
- setLive("--","臺南天氣","即時資料暫時讀不到，進入後見完整數據", "cloudy",false);
- scheduleClose();});
+}).catch(function(){scheduleClose();});
 })();
 </script>
 
@@ -887,7 +1076,7 @@ return{phrase:phrase,tint:tint,el:x("svg",{viewBox:"0 0 64 64",width:62,height:6
 }
 var o0={lat:23.02,lon:120.19,name:"臺南市區",source:"default"},Z4="tainan-weather-point-v1";function f9(){try{let t=window.localStorage.getItem(Z4);if(!t)return o0;let e=JSON.parse(t);if(typeof e.lat==="number"&&typeof e.lon==="number"&&e.lat>=-90&&e.lat<=90&&e.lon>=-180&&e.lon<=180&&typeof e.name==="string"&&e.name){let a=e.source==="district"||e.source==="gps"||e.source==="map"||e.source==="street"?e.source:"default";return{lat:e.lat,lon:e.lon,name:e.name,source:a,...typeof e.district==="string"&&e.district?{district:e.district}:{},...typeof e.li==="string"&&e.li?{li:e.li}:{},...typeof e.road==="string"&&e.road?{road:e.road}:{},...typeof e.accuracy==="number"?{accuracy:e.accuracy}:{},...typeof e.locatedAt==="number"?{locatedAt:e.locatedAt}:{}}}}catch{}return o0}function L4(){let t=dn(),e=I1({queryKey:["weather"],queryFn:()=>Ia.getWeather({})}),a=I1({queryKey:["floodSpots"],queryFn:()=>Ia.getFloodSpots({})}),n=A0({mutationFn:()=>Ia.refreshWeather({}),onError:()=>{},onSettled:()=>t.invalidateQueries({queryKey:["weather"]})}),l=e.data?.snapshot??null,i=e.data?.cwa??null,u=fn(()=>a.data?.spots??[],[a.data]),[r,s]=Tt("wind"),[o,h]=Tt(()=>{try{let y=window.localStorage.getItem("tainan-weather-particle-animation-v1");if(y==="on")return!0;if(y==="off")return!1}catch{}return!window.matchMedia("(prefers-reduced-motion: reduce)").matches}),b=()=>{h((y)=>{try{window.localStorage.setItem("tainan-weather-particle-animation-v1",y?"off":"on")}catch{}return!y})},[p,v]=Tt(null),[g,S]=Tt(!1),[E,f]=Tt(null),d=v2(null),[m,A]=Tt(f9),[z,K]=Tt(!1),[D,O]=Tt("idle"),[U,G]=Tt(null),[s2,qt]=Tt(""),[R2,Sa]=Tt(null),[ln,qn]=Tt(null),Z1=A0({mutationFn:(y)=>Ia.searchStreet({query:y}),onSuccess:(y)=>{qn(y.results),Sa(y.results.length?null:"查無這條街道，換個寫法試試（例：中華東路一段、永華路二段）。")},onError:(y)=>{qn(null),Sa(y instanceof Error?y.message:"街道搜尋失敗，稍後再試。")}}),L1=()=>{let y=s2.trim();if(!y){Sa("先輸入街道名稱，例：中華東路、民族路二段。");return}Sa(null),Z1.mutate(y)},Aa=Math.abs(m.lat-o0.lat)<0.00015&&Math.abs(m.lon-o0.lon)<0.00015,un=I1({queryKey:["pointWeather",m.lat.toFixed(4),m.lon.toFixed(4)],queryFn:()=>Ia.getPointWeather({lat:m.lat,lon:m.lon}),enabled:!Aa,staleTime:1800000}),He=!Aa&&un.data?un.data.center:l?.center??null,V1=!Aa&&un.isPending,c0=!Aa&&un.isError,Q=(y,C)=>{A(y),K(!1),G(C??null);try{window.localStorage.setItem(Z4,JSON.stringify(y))}catch{}},c=v2(m);c.current=m;let I=v2(U);I.current=U;let q=(y,C)=>{Ia.reverseDistrict({lat:y.lat,lon:y.lon}).then(({district:k,li:ct,road:T})=>{if(!k||!ga.some((i2)=>i2.name===k))return;let o2=c.current;if(o2.lat!==y.lat||o2.lon!==y.lon||o2.source!==y.source)return;Q({...o2,name:T?`${C}・${k}・${T}`:`${C}・${k}`,district:k,...ct?{li:ct}:{},...T?{road:T}:{}},I.current??void 0)}).catch(()=>{return})},tt=v2(!1);N2(()=>{if(tt.current)return;tt.current=!0;let y=c.current;if((y.source==="gps"||y.source==="map")&&(y.name.includes("・近")||!y.road))q(y,y.source==="gps"?"GPS":"地圖選取")},[]);let dt=v2(null),E2=()=>{if(dt.current)navigator.geolocation.clearWatch(dt.current.id),window.clearTimeout(dt.current.timer),dt.current=null;O("idle")},ue=()=>{if(D==="locating"){E2(),G("已取消 GPS 定位，基準點維持不變。");return}if(!("geolocation"in navigator)){G("這台裝置不支援 GPS 定位，點地圖左上角基準點後點地圖選位置。");return}O("locating"),G("GPS 定位中，正在精修位置…");let y=Date.now(),C=null,k=!1,ct=()=>{if(k)return;if(k=!0,E2(),!C){G("GPS 定位失敗，請確認定位服務已開啟、到戶外空曠處再試，或點地圖左上角基準點後點地圖選位置。");return}let{latitude:i2,longitude:T2,accuracy:gt}=C.coords;if(gt>500){G(`GPS 精度太差（約 ${Math.round(gt)} m，多半是室內或遮蔽處的網路定位），未更新基準點。請到戶外空曠處再定位一次，或點地圖左上角基準點後點地圖選位置。`);return}let Ut=ps(i2,T2),_2=Ut.km<=25?`GPS・近${Ut.name}`:"GPS 定位點",c2={lat:i2,lon:T2,name:_2,source:"gps",accuracy:gt,locatedAt:C.timestamp};Q(c2,gt>100?`已更新為 GPS 定位點，但精度約 ${Math.round(gt)} m 偏低（室內或遮蔽處誤差大），到戶外再定位一次會更準。`:`已更新為 GPS 定位點（精度約 ${Math.round(gt)} m），數值依此點位重新計算。`),q(c2,"GPS"),n.mutate()},T=navigator.geolocation.watchPosition((i2)=>{if(i2.timestamp<y-1000)return;if(!C||i2.coords.accuracy<C.coords.accuracy)C=i2,G(`GPS 定位中，目前精度約 ${Math.round(i2.coords.accuracy)} m，持續精修中…（再按一次取消）`);let T2=C.coords.accuracy,gt=Date.now()-y;if(T2<=10||gt>=6000&&T2<=30||gt>=12000)ct()},(i2)=>{if(i2.code===i2.PERMISSION_DENIED){if(k)return;k=!0,E2(),G("GPS 定位被拒絕，請在瀏覽器或裝置設定允許定位權限（選精確位置），或點地圖左上角基準點後點地圖選位置。")}},{enableHighAccuracy:!0,timeout:20000,maximumAge:0}),o2=window.setTimeout(ct,15000);dt.current={id:T,timer:o2}},[,H2]=Tt(0);N2(()=>{if(m.source!=="gps")return;let y=window.setInterval(()=>H2((C)=>C+1),60000);return()=>window.clearInterval(y)},[m.source]);let A2=m.source==="gps"&&m.locatedAt?Math.max(0,Math.round((Date.now()-m.locatedAt)/60000)):null,U2=()=>{if(n.mutate(),!Aa)Ia.getPointWeather({lat:m.lat,lon:m.lon,force:!0}).then((y)=>t.setQueryData(["pointWeather",m.lat.toFixed(4),m.lon.toFixed(4)],y)).catch(()=>{return})},a2=l?Date.parse(`${l.center.time[0]}:00+08:00`):0,re=l?.center.time.length??0,Rt=Math.max(0,(re-1)*2),se=l?V(Math.round((Date.now()-a2)/3600000*2),0,Rt):0,M2=p??se,F=M2/2,Ht=a2+M2*1800000;N2(()=>{if(!g)return;let y=window.setInterval(()=>{v((C)=>{let k=C??se;return k>=Rt?se:Math.min(k+0.2,Rt)})},90);return()=>window.clearInterval(y)},[g,Rt,se]);let G2=fn(()=>l?P4(l.grid):[],[l]),mt=He?hs(He,F):null,ke=fn(()=>{if(!He)return null;let y=()=>({sev:-1,idx:0,label:""}),C={wind:y(),rain:y(),flood:y()};for(let k=se;k<=Rt;k++){let ct=hs(He,k/2),T=a2+k*1800000,o2=`${ne(T)} ${le(T)}`;if(ct.windLv.sev>C.wind.sev)C.wind={sev:ct.windLv.sev,idx:k,label:`${ct.windLv.label}・${o2}`};if(ct.rainLv.sev>C.rain.sev)C.rain={sev:ct.rainLv.sev,idx:k,label:`${ct.rainLv.label}・${o2}`};if(ct.floodLv.sev>C.flood.sev)C.flood={sev:ct.floodLv.sev,idx:k,label:`${ct.floodLv.label}・${o2}`}}return C},[He,se,Rt,a2]),C2=fn(()=>{if(!l)return u.map(()=>0);let y=l.grid;return u.map((C)=>tn(G2,y.lats,y.lons,C.lat,C.lon,F))},[l,u,G2,F]),V2=(y,C)=>{if(f(y),s("flood"),C)d.current?.scrollIntoView({behavior:"smooth",block:"start"})};if(e.isPending)return x(ws,{children:x("p",{className:"py-16 text-center text-[var(--dim)]",children:"載入天氣資料中…"})});if(!l||!He||!mt||!ke)return x(ws,{children:w("div",{className:"py-16 text-center",children:[x("p",{className:"text-lg font-semibold",children:"天氣資料暫時抓不到"}),x("p",{className:"mt-2 text-sm text-[var(--dim)]",children:e.data?.status.error??"伺服器尚未取得 Open-Meteo 資料。"}),x("button",{type:"button",onClick:()=>n.mutate(),disabled:n.isPending,className:"mt-5 rounded-[14px] bg-[var(--accent)] px-6 py-2 font-semibold text-[var(--on-accent)] disabled:opacity-50",children:n.isPending?"更新中…":"重新抓取"})]})});let H=He,X=i0(H.windSpeed,H.windDir,F),Ne=u0(Ht),vt=q4[r],Dt=r==="wind"?l.grid.windSpeed:r==="rain"?l.grid.precipitation:r==="cloud"?l.grid.cloudCover:r==="temp"?l.grid.temperature:r==="uv"?l.grid.uvIndex:G2,at=r==="wind"?"km/h":r==="rain"?"mm/h":r==="cloud"?"%":r==="temp"?"°C":r==="uv"?"UVI":"%達門檻",B2=(y)=>r==="wind"?y.toFixed(1):r==="rain"?y>=10?y.toFixed(0):y.toFixed(1):r==="cloud"?`${Math.round(y)}%`:r==="temp"?`${y.toFixed(1)}°`:r==="uv"?y.toFixed(1):`${Math.round(y*100)}%`,n2=ga.map((y)=>{if(r==="wind"){let C=j1(l.grid.windSpeed,l.grid.windDir,l.grid.lats,l.grid.lons,y.lat,y.lon,F);return{...y,text:`${ba(C.dir)} ${C.spd.toFixed(1)}`}}return{...y,text:B2(tn(Dt,l.grid.lats,l.grid.lons,y.lat,y.lon,F))}}),J=H.daily.date.findIndex((y)=>Number(y.slice(5,7))===Ne.mo&&Number(y.slice(8,10))===Ne.da),l2=J>=0?J:0;return w(ws,{children:[w("div",{className:"mt-3 flex items-center gap-2 px-0.5","aria-label":"資料狀態",children:[x("span",{className:"hud-live-dot h-2 w-2 shrink-0 rounded-full bg-[#6aa84f]","aria-hidden":"true"}),x("span",{className:"hud-tag",children:"Tainan Weather"}),x("span",{className:"h-px flex-1 bg-gradient-to-r from-[rgba(107,143,84,0.55)] to-transparent","aria-hidden":"true"}),w("span",{className:"num text-xs text-[var(--dim)]",children:["37 區・",l.grid.lats.length*l.grid.lons.length," 格點・",w("span",{className:"text-[var(--accent)]",children:[ne(Ht)," ",le(Ht)]})]})]}),w("section",{"aria-label":"天氣圖層",className:"mt-2",ref:d,children:[w("div",{className:"-mx-4 sm:-mx-6",children:[w("div",{className:"relative h-[62dvh] min-h-[400px] max-h-[780px] sm:h-[66dvh] lg:h-[72dvh]",children:[x(j4,{snapshot:l,floodField:G2,hf:F,curMs:Ht,layer:r,spots:u,selectedSpot:E,onSelectSpot:(y)=>V2(y,!1),stations:i?.stations??[],rainStations:i?.rainStations??[],point:{lat:m.lat,lon:m.lon,label:m.name},particleAnimation:o,picking:z,onPickPoint:(y,C)=>{let k=ps(y,C),ct=k.km<=25?`地圖選取・近${k.name}`:"地圖選取點",T={lat:y,lon:C,name:ct,source:"map"};Q(T,`基準點已設為地圖選取位置（${y.toFixed(4)}°N, ${C.toFixed(4)}°E）。`),q(T,"地圖選取")}}),x("div",{className:"map-scan pointer-events-none absolute inset-0 rounded-[18px]","aria-hidden":"true"}),w("button",{type:"button","aria-label":z?`基準點 ${m.name}，取消點地圖選位置`:`基準點 ${m.name}，點按後點地圖換位置`,"aria-pressed":z,onClick:()=>{K((y)=>!y),G(null)},className:"absolute left-2 top-2 max-w-[64%] truncate rounded-[14px] border border-[rgba(107,143,84,0.45)] bg-[rgba(255,250,238,0.93)] px-3 py-1.5 text-left text-xs font-semibold text-[var(--text)] shadow-[0_3px_10px_rgba(122,95,55,0.22)] backdrop-blur-md",children:["基準點 ",m.name,"・",w("span",{className:"num",children:[ne(Ht)," ",le(Ht)]})," ","預報",V1?"・更新中…":"",z?"・點地圖選位置 ✕":"・換位置"]}),w("button",{type:"button","aria-pressed":o,"aria-label":`粒子動畫切換，六個圖層都有，目前${o?"開啟":"關閉"}`,onClick:b,className:`absolute right-2 top-2 flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-bold shadow-[0_3px_10px_rgba(122,95,55,0.22)] backdrop-blur-md ${o?"border-[rgba(107,143,84,0.6)] bg-[rgba(91,140,90,0.92)] text-[#fffaf0]":"border-[rgba(107,143,84,0.45)] bg-[rgba(255,250,238,0.93)] text-[var(--dim)]"}`,children:[x("span",{"aria-hidden":"true",className:`h-2 w-2 rounded-full ${o?"bg-[#fffaf0]":"bg-[var(--border)]"}`}),"粒子動畫 ",o?"開":"關"]}),z&&x("div",{className:"pointer-events-none absolute left-2 top-14 rounded-[14px] bg-[#ffd166] px-3 py-1.5 text-xs font-bold text-[#4a3b2a]",children:"點地圖設定基準點"}),w("button",{type:"button","aria-label":D==="locating"?"GPS 定位中，點按取消":"GPS 定位更新",title:D==="locating"?"定位中…點按取消":"GPS 定位",onClick:ue,className:`gps-fab${D==="locating"?" gps-fab-locating":""}`,children:x("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round","aria-hidden":"true",children:[x("circle",{cx:12,cy:12,r:6.5}),x("circle",{cx:12,cy:12,r:2.1,fill:"currentColor",stroke:"none"}),x("path",{d:"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"})]})}),U&&w("div",{role:"status",className:"gps-toast",children:[x("span",{children:U}),x("button",{type:"button","aria-label":"關閉定位訊息",onClick:()=>G(null),className:"gps-toast-close",children:"×"})]})]}),w("div",{role:"img","aria-label":`${vt.label}色條分段：${vt.stops.slice(0,-1).map(([y],C)=>vt.segmentLabels?.[C]??`${y}到${vt.stops[C+1]?.[0]}`).join("、")} ${vt.unit}`,className:"mx-3 mt-3 rounded-[16px] border border-[rgba(107,143,84,0.4)] bg-[rgba(255,250,238,0.93)] px-3 py-2 text-[var(--text)] shadow-[0_3px_10px_rgba(122,95,55,0.22)] sm:mx-4",children:[w("div",{className:"flex items-baseline justify-between text-xs leading-tight text-[var(--dim)]",children:[x("span",{className:"font-semibold",children:vt.label}),x("span",{className:"num",children:vt.unit})]}),x("div",{className:"mt-1 flex gap-[2px] overflow-hidden rounded border border-[rgba(107,143,84,0.35)]",children:vt.stops.slice(0,-1).map(([y],C)=>x("div",{className:"h-3 flex-1",style:{background:vt.bandColors[C]??"#cccccc"}},y))}),x("div",{className:"num mt-1 flex gap-[2px] text-center text-[11px] leading-tight text-[var(--dim)]",children:vt.stops.slice(0,-1).map(([y],C)=>x("span",{className:"min-w-0 flex-1 truncate",children:vt.segmentLabels?.[C]??`${y}–${vt.stops[C+1]?.[0]}`},y))})]}),x("div",{role:"group","aria-label":`地圖下方六個參數，${m.name}所選時間值，圖示依數值變化，點按切換圖層`,className:"mx-3 mt-2 grid grid-cols-3 gap-px overflow-hidden rounded-[16px] border border-[rgba(107,143,84,0.4)] bg-[rgba(107,143,84,0.25)] text-[var(--text)] shadow-[0_3px_10px_rgba(122,95,55,0.22)] sm:mx-4 sm:grid-cols-6",children:[{key:"wind",label:`風場・${ba(X.dir)}`,value:X.spd.toFixed(1),unit:"km/h",extra:`${ba(X.dir)}風`,icon:cuteParamIcon("wind",{v:X.spd,temp:et(H.temperature,F)})},{key:"rain",label:"降雨",value:et(H.precipitation,F).toFixed(1),unit:"mm/h",extra:`24h ${(mt.sums[4]??0).toFixed(1)}mm`,icon:cuteParamIcon("rain",{v:et(H.precipitation,F)})},{key:"cloud",label:"雲層遮蔽",value:et(H.cloudCover,F).toFixed(0),unit:"%",extra:`低雲 ${et(H.cloudLow,F).toFixed(0)}%`,icon:cuteParamIcon("cloud",{v:et(H.cloudCover,F),night:Ne.h<6||Ne.h>=18})},{key:"temp",label:"溫度",value:et(H.temperature,F).toFixed(1),unit:"°C",extra:`體感 ${et(H.feelsLike,F).toFixed(0)}°`,icon:cuteParamIcon("temp",{v:et(H.temperature,F),cloud:et(H.cloudCover,F),night:Ne.h<6||Ne.h>=18})},{key:"uv",label:"紫外線",value:et(H.uvIndex,F).toFixed(1),unit:"UVI",extra:`${u3(et(H.uvIndex,F)).label}・最高 ${(H.daily.uvMax[l2]??0).toFixed(1)}`,icon:cuteParamIcon("uv",{v:et(H.uvIndex,F),night:Ne.h<6||Ne.h>=18})},{key:"flood",label:"淹水預估",value:`${Math.round(mt.flood.ratio*100)}`,unit:"%達門檻",extra:mt.floodLv.label,icon:cuteParamIcon("flood",{v:mt.flood.ratio})}].map((y)=>w("button",{type:"button","aria-pressed":r===y.key,"aria-label":`${y.label} ${y.icon.desc}，${y.value} ${y.unit}，${y.extra}，切換圖層`,onClick:()=>s(y.key),className:`min-w-0 rounded-none px-1.5 py-2 text-center leading-tight ${r===y.key?"bg-[rgba(107,143,84,0.28)] shadow-[inset_0_3px_0_#5b8c5a]":"bg-[rgba(255,250,238,0.97)]"}`,children:[x("span",{className:"block truncate text-xs font-semibold text-[var(--dim)]",children:y.label}),w("span",{className:"mt-0.5 flex items-center justify-center gap-1",children:[y.icon.el,x("span",{className:"whitespace-nowrap text-[11px] font-bold text-[var(--text)]",children:y.icon.desc})]}),w("span",{className:"num block truncate text-lg font-bold sm:text-base",children:[y.value,x("span",{className:"ml-0.5 text-[10px] font-semibold text-[var(--dim)]",children:y.unit})]}),x("span",{className:"num block truncate text-[11px] text-[var(--dim)]",children:y.extra})]},y.key))}),w("div",{className:"mx-3 mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-1 text-[11px] text-[var(--dim)] sm:mx-4",children:[x("span",{children:"地圖可拖移移動，雙指、滾輪或右側按鈕放大縮小，點「全臺南」看全市。"}),x("a",{href:"https://www.facebook.com/maps/attribution_terms",target:"_blank",rel:"noopener",className:"underline",children:"© OpenStreetMap contributors, Map Data Legal Notices"})]})]}),x("section",{"aria-label":"預報時間軸",className:"mt-4 hud-panel p-4",children:w("div",{className:"flex items-center gap-3",children:[x("button",{type:"button","aria-label":g?"暫停時間軸":"播放時間軸",onClick:()=>S((y)=>!y),className:"flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-base font-bold text-[var(--on-accent)] shadow-[0_3px_10px_rgba(122,95,55,0.22)] ring-2 ring-[rgba(107,143,84,0.35)] ring-offset-2 ring-offset-[#fffaf0]",children:g?"❚❚":"▶"}),w("div",{className:"min-w-0 flex-1",children:[w("div",{className:"relative pt-8",children:[w("div",{"aria-hidden":"true",className:"hud-thumb-label num",style:{left:`clamp(48px, calc(${(Rt?M2/Rt*100:0).toFixed(2)}% + ${((0.5-(Rt?M2/Rt:0))*18).toFixed(1)}px), calc(100% - 48px))`,transition:g?"left 0.09s linear":"none"},children:[ne(Ht)," ",le(Ht)]}),x("input",{type:"range","aria-label":"預報時間（拖曳以三分鐘為單位，播放時連續內插）","aria-valuetext":`${ne(Ht)} ${le(Ht)}`,min:0,max:Rt,step:0.1,value:M2,onChange:(y)=>{S(!1),v(Number(y.target.value))},className:"block w-full accent-[var(--accent)]"})]}),x("div",{className:"num flex justify-between text-[11px] text-[var(--dim)]",children:H.daily.date.map((y,C)=>x("button",{type:"button","aria-label":`跳到 ${y}`,onClick:()=>v(V(C*48+24,0,Rt)),className:"whitespace-nowrap px-0 py-0.5",children:y.slice(5).replace("-","/")},y))})]}),x("button",{type:"button",onClick:()=>v(null),className:"shrink-0 rounded-[14px] border border-[var(--border)] px-3 py-1.5 text-xs font-semibold",children:"現在"})]})}),(()=>{let nowMs=Date.now(),baseIdx=V(Math.floor((nowMs-a2)/3600000),0,H.time.length-1),nowFrac=V((nowMs-a2)/3600000,0,H.time.length-1),today=u0(nowMs),face=(cx,cy,sc)=>w("g",{transform:`translate(${cx} ${cy}) scale(${sc})`,children:[x("circle",{cx:-6,cy:0,r:1.9,fill:"#4a3b2a"}),x("circle",{cx:6,cy:0,r:1.9,fill:"#4a3b2a"}),x("path",{d:"M-4 4 Q0 8 4 4",fill:"none",stroke:"#4a3b2a",strokeWidth:2,strokeLinecap:"round"}),x("ellipse",{cx:-11,cy:4,rx:3.4,ry:2.2,fill:"#ffb3a0",opacity:0.85}),x("ellipse",{cx:11,cy:4,rx:3.4,ry:2.2,fill:"#ffb3a0",opacity:0.85})]}),cloud=(cx,cy,sc,fill)=>w("g",{transform:`translate(${cx} ${cy}) scale(${sc})`,children:[x("ellipse",{cx:0,cy:6,rx:20,ry:11,fill,stroke:"rgba(74,59,42,0.22)",strokeWidth:1.6}),x("circle",{cx:-11,cy:2,r:10,fill}),x("circle",{cx:2,cy:-4,r:13,fill}),x("circle",{cx:13,cy:3,r:9,fill})]}),sun=(cx,cy,sc)=>w("g",{transform:`translate(${cx} ${cy}) scale(${sc})`,children:[...Array.from({length:8},(_,k)=>{let a=k*Math.PI/4;return x("line",{x1:Math.cos(a)*17,y1:Math.sin(a)*17,x2:Math.cos(a)*22,y2:Math.sin(a)*22,stroke:"#f5a623",strokeWidth:3.4,strokeLinecap:"round"},k)}),x("circle",{cx:0,cy:0,r:15,fill:"#ffd166",stroke:"#f5a623",strokeWidth:2}),face(0,-1,0.72)]}),icon=(kind)=>{let kids=[];if(kind==="sun")kids=[sun(32,32,1)];else if(kind==="moon")kids=[x("path",{d:"M42 10 A24 24 0 1 0 54 42 A19 19 0 0 1 42 10 Z",fill:"#ffe29a",stroke:"#e8b84b",strokeWidth:2,strokeLinejoin:"round"}),x("path",{d:"M47 14 l1.8 4.2 L53 20 l-4.2 1.8 L47 26 l-1.8-4.2 L41 20 l4.2-1.8 Z",fill:"#ffd166"}),face(27,34,0.66)];else if(kind==="partly")kids=[sun(22,22,0.72),cloud(36,40,0.92,"#eef4f8"),face(36,42,0.8)];else if(kind==="partlyNight")kids=[x("path",{d:"M30 6 A17 17 0 1 0 40 30 A13.5 13.5 0 0 1 30 6 Z",fill:"#ffe29a",stroke:"#e8b84b",strokeWidth:2,strokeLinejoin:"round"}),cloud(38,42,0.92,"#e6e9f5"),face(38,44,0.8)];else if(kind==="cloud")kids=[cloud(32,30,1.05,"#dde5e0"),face(32,33,0.9)];else if(kind==="rain"||kind==="heavy")kids=[cloud(32,26,1.02,kind==="heavy"?"#b9d2e6":"#cfe3f2"),face(32,29,0.85),...[-13,0,13].map((dx,k)=>x("path",{d:`M${32+dx} 44 q3.4 5 0 8 q-3.4-3 0-8`,fill:"#5aa9e6"},k)),...(kind==="heavy"?[-6.5,6.5].map((dx,k)=>x("path",{d:`M${32+dx} 50 q3.4 5 0 8 q-3.4-3 0-8`,fill:"#2f7fc4"},"h"+k)):[])];else if(kind==="thunder")kids=[cloud(32,25,1.02,"#c3cbe0"),face(32,28,0.85),x("path",{d:"M35 40 L26 54 h6 L29 63 L42 48 h-6.5 L39 40 Z",fill:"#ffd166",stroke:"#e8a13a",strokeWidth:1.6,strokeLinejoin:"round"})];return x("svg",{viewBox:"0 0 64 64",width:46,height:46,role:"img","aria-hidden":"true",children:kids})},cells=Array.from({length:6},(_,k)=>{let idx=baseIdx+k*4,t=a2+idx*3600000,hrs=[0,1,2,3].map((o)=>Math.min(idx+o,H.time.length-1)),prob=Math.max(...hrs.map((j)=>H.precipProb[j]??0)),mm=hrs.reduce((sum,j)=>sum+(H.precipitation[j]??0),0),codes=hrs.map((j)=>H.weatherCode[j]??0),cloudAvg=hrs.reduce((sum,j)=>sum+(H.cloudCover[j]??0),0)/4,temp=et(H.temperature,k===0?nowFrac:idx),hr=u0(t).h,night=hr<6||hr>=18,kind,label,tint;if(codes.some((c)=>c>=95)){kind="thunder";label="雷陣雨";tint="#e6e2f2"}else if(mm>=10||codes.some((c)=>c===65||c===67||c===82)){kind="heavy";label="大雨";tint="#dbe9f5"}else if(mm>=0.3||prob>=55||codes.some((c)=>[51,53,55,56,57,61,63,66,80,81].includes(c))){kind="rain";label=mm>=2.5?"下雨":"小雨";tint="#e3f0fa"}else if(cloudAvg>=78||codes.every((c)=>c===3)){kind="cloud";label="陰天";tint="#edf0ec"}else if(cloudAvg>=32||codes.some((c)=>c===1||c===2)){kind=night?"partlyNight":"partly";label=night?"多雲夜":"晴時多雲";tint=night?"#e8e6f5":"#fdf3d8"}else if(night){kind="moon";label="晴夜";tint="#e8e6f5"}else{kind="sun";label="晴天";tint="#fff0c9"}let d=u0(t),dayLabel=k===0?"現在":d.da===today.da?"今天":(d.da===today.da+1||(today.da>=28&&d.da===1))?"明天":"後天";return{idx,t,temp,prob,mm,kind,label,tint,dayLabel}});return w("section",{"aria-label":"定位點未來24小時每4小時天氣與未來7天",className:"mt-4 hud-panel p-4",children:[w("div",{className:"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5",children:[w("span",{className:"min-w-0",children:[x("span",{className:"hud-tag block",children:"Next 24 Hours"}),w("span",{className:"mt-0.5 block text-base font-bold",children:["定位點天氣・每 4 小時"]}),x("span",{className:"block truncate text-[13px] text-[var(--dim)]",children:m.name})]}),x("span",{className:"num text-xs text-[var(--dim)]",children:"未來 24 小時・六格"})]}),x("div",{className:"mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6",children:cells.map((c)=>w("div",{className:"rounded-[16px] border border-[var(--border)] px-1 py-2.5 text-center",style:{background:c.tint},"aria-label":`${c.dayLabel} ${le(c.t)} ${c.label}，溫度 ${Math.round(c.temp)} 度，降雨機率 ${Math.round(c.prob)}%，累積雨量 ${c.mm.toFixed(1)} 毫米`,children:[w("div",{className:"num text-[11px] font-bold text-[var(--dim)]",children:[c.dayLabel," ",le(c.t)]}),x("div",{className:"mt-1 flex justify-center",children:icon(c.kind)}),x("div",{className:"text-xs font-semibold",children:c.label}),w("div",{className:"num text-lg font-bold leading-tight",children:[Math.round(c.temp),"°C"]}),w("div",{className:"num text-[11px] font-semibold",style:{color:"#2f7fc4"},children:["降雨 ",Math.round(c.prob),"%",c.mm>=0.1?`・${c.mm.toFixed(1)}mm`:""]})]},c.idx))}),x("p",{className:"mt-2 text-[11px] leading-relaxed text-[var(--dim)]",children:"每格為該時刻起 4 小時：溫度為該時刻預報，降雨為 4 小時內最高機率與累積雨量，依基準點位置計算。"}),w("div",{className:"mt-4 border-t border-[var(--border)] pt-4",children:[w("div",{className:"flex flex-wrap items-baseline gap-x-2",children:[x("h2",{className:"text-lg font-bold",children:"未來 7 天"}),x("span",{className:"text-[13px] text-[var(--dim)]",children:"點日期跳到該日中午・搞笑圖示一看就懂"})]}),x("div",{className:"mt-2 grid grid-cols-2 gap-2 text-center min-[480px]:grid-cols-4 lg:grid-cols-7",children:H.daily.date.map((y,C)=>{let k=Date.parse(`${y}T12:00:00+08:00`),ct=u0(k),funny=funnyDaily(H.daily.weatherCode[C]??0,H.daily.tempMax[C]??0,H.daily.tempMin[C]??0,H.daily.windMax[C]??0,H.daily.gustMax[C]??0,H.daily.precipSum[C]??0,H.daily.precipProbMax[C]??0);return w("button",{type:"button","aria-label":`${ne(k)} ${r3[ct.wd]} ${l3(H.daily.weatherCode[C]??0)}，${funny.phrase}最高 ${(H.daily.tempMax[C]??0).toFixed(0)} 度、最低 ${(H.daily.tempMin[C]??0).toFixed(0)} 度，點按跳到該日中午`,"aria-pressed":C===l2,onClick:()=>v(V(C*48+24,0,Rt)),style:C===l2?undefined:{background:funny.tint},className:`rounded-[14px] border border-[rgba(107,143,84,0.16)] px-1.5 py-2.5 ${C===l2?"bg-[rgba(107,143,84,0.2)] ring-1 ring-[var(--accent)]":""}`,children:[x("div",{className:"num text-xs font-semibold text-[var(--dim)]",children:ne(k)}),x("div",{className:"text-xs text-[var(--dim)]",children:r3[ct.wd]}),x("div",{className:"mt-1 flex justify-center",children:funny.el}),x("div",{className:"mt-0.5 text-sm font-bold leading-tight",children:l3(H.daily.weatherCode[C]??0)}),x("div",{className:"mx-auto mt-1 w-fit max-w-full rounded-full bg-[rgba(255,255,255,0.62)] px-2 py-0.5 text-[12px] font-bold leading-snug text-[#7a4a12]",children:funny.phrase}),w("div",{className:"num mt-0.5 text-sm",children:[w("span",{className:"font-bold",children:[(H.daily.tempMax[C]??0).toFixed(0),"°"]})," ",w("span",{className:"text-[var(--dim)]",children:[(H.daily.tempMin[C]??0).toFixed(0),"°"]})]}),w("div",{className:"num mt-0.5 whitespace-nowrap text-[11px] text-[var(--dim)]",children:["雨 ",(H.daily.precipSum[C]??0).toFixed(0),"mm・",(H.daily.precipProbMax[C]??0).toFixed(0),"%"]}),w("div",{className:"num whitespace-nowrap text-[11px] text-[var(--dim)]",children:["風 ",(H.daily.windMax[C]??0).toFixed(0),"/",(H.daily.gustMax[C]??0).toFixed(0)," km/h"]})]},y)})})]})]})})(),E!=null&&u[E]&&r==="flood"&&x(h9,{spot:u[E],ratio:C2[E]??0,onClose:()=>f(null)})]}),null,null,x("div",{className:"mt-8",children:x(xs,{tag:"Alerts",title:"風力、降雨與淹水警示",desc:"依基準點所選時間推估，點「未來 7 天最高」跳到該時間看地圖。"})}),w("section",{"aria-label":"風力、降雨與淹水警示預估",className:"grid grid-cols-1 gap-3 sm:grid-cols-3",children:[x(Ss,{title:"風力警示",level:mt.windLv,main:`平均風 ${mt.windSpd.toFixed(0)} km/h（${mt.meanB} 級）`,sub:`${ba(mt.windDir)}風・陣風 ${mt.gust.toFixed(0)} km/h（${mt.gustB} 級）`,peak:ke.wind,onPeak:()=>v(ke.wind.idx)}),x(Ss,{title:"降雨警示",level:mt.rainLv,main:`未來 24 小時 ${mt.sums[4]?.toFixed(1)} mm`,sub:`1h ${mt.sums[0]?.toFixed(1)}・3h ${mt.sums[1]?.toFixed(1)}・6h ${mt.sums[2]?.toFixed(1)} mm`,peak:ke.rain,onPeak:()=>v(ke.rain.idx)}),x(Ss,{title:"淹水預估警示",level:mt.floodLv,main:`達門檻 ${Math.round(mt.flood.ratio*100)}%（${i3[mt.flood.dom]?.h} 小時累積）`,sub:`${m.name}推估・各里道路見下方清單`,peak:ke.flood,onPeak:()=>v(ke.flood.idx)})]}),x("div",{className:"mt-8",children:x(xs,{tag:"Districts",title:"各區數據",desc:"目前圖層在所選時間的各區中心預報值，點任一區設為基準點。"})}),w("div",{className:"hud-panel p-4 sm:p-5",children:[w("div",{className:"flex flex-wrap items-baseline gap-x-2 gap-y-0.5",children:[w("h2",{className:"text-base font-bold",children:["各區數據・",X4.find((y)=>y.key===r)?.label]}),w("span",{className:"num text-[13px] text-[var(--dim)]",children:[ne(Ht)," ",le(Ht)," 預報・單位 ",at,"・共 ",n2.length," 區"]})]}),x("div",{className:"mt-3 grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 lg:grid-cols-6",children:n2.map((y)=>w("button",{type:"button","aria-pressed":m.name===y.name,"aria-label":`${y.name} ${y.text} ${at}，設為基準點`,onClick:()=>Q({lat:y.lat,lon:y.lon,name:y.name,source:"district"},`基準點已設為${y.name}，數值依此點位重新計算。`),className:`flex ${r==="wind"?"flex-col items-start gap-0":"items-baseline justify-between gap-1"} rounded-[14px] border border-[rgba(107,143,84,0.14)] px-2.5 py-2.5 text-left ${m.name===y.name?"bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_3px_10px_rgba(122,95,55,0.22)]":"border border-[rgba(107,143,84,0.14)] bg-[var(--surface2)]"}`,children:[x("span",{className:"shrink-0 text-sm font-semibold",children:y.name}),x("span",{className:"num whitespace-nowrap text-sm font-bold",children:y.text})]},y.name))}),x("p",{className:"mt-3 text-[13px] leading-relaxed text-[var(--dim)]",children:"數值為各區中心點的模式預報（全市格點內插；風場顯示風向加風速），與地圖上區名旁箭頭數字相同，隨圖層與時間軸連續更新；地圖色場是格點連續分布，各路段區域顏色不同，不以區中心單值代表整區。點任一區設為基準點。"})]}),x(m9,{cwa:i}),x(p9,{center:H,pointName:m.name,fromHalf:M2,maxHalf:Rt,startMs:a2}),x(v9,{spots:u,ratios:C2,selectedSpot:E,onSelect:(y)=>V2(y,!0)}),w("footer",{className:"mt-8 space-y-2 pb-8 text-[13px] leading-relaxed text-[var(--dim)]",children:[w("p",{children:["資料來源：",x("a",{href:"https://open-meteo.com/",target:"_blank",rel:"noopener",className:"underline",children:"Open-Meteo"})," ","公開氣象模式資料（基準點 ",m.name," ",m.lat.toFixed(4),"°N, ",m.lon.toFixed(4),"°E，點地圖左上角基準點可點地圖換位置，或按地圖右下角定位鈕用 GPS 更新；圖層為全市 143 個格點（約 5 公里間距）連續內插場），資料快取 30 分鐘，逐時資料連續內插，播放與拖曳時間軸時地圖風向風速與各數值即時對時變化。官方區塊與地圖測站點為中央氣象署開放資料（三十六小時預報、自動氣象站、雨量站），經 GAS 每小時快取後讀取。街道搜尋與 GPS／地圖選點的區、里、路名以 OpenStreetMap（Nominatim）查詢判街，街道數值以該街道座標逐點抓取模式預報。"]}),x("p",{children:"風力分級比照氣象署陸上強風燈號（黃：平均風 6 級或陣風 8 級；橙：9／11 級；紅：12／14 級）；降雨分級比照氣象署大雨／豪雨門檻；淹水預估比照水利署雨量警戒方法，以 1／3／6／12／24 小時累積雨量對通用參考門檻（70／130／180／300／350mm）的達門檻比例推估，非水利署臺南各區官方警戒值，也不是官方警報，實際警戒以水利署與氣象署發布為準。"}),x("p",{children:"易淹水里／道路清單整理自臺南各區水災危險潛勢保全計畫、水利局防汛熱點與市府新聞稿，逐筆附官方來源連結；屬歷史淹水與潛勢位置，多處已完成改善工程。龍崎、楠西、南化查無官方清單點位，未列入。"})]})]})}function X1(t,e){let a=null;for(let n of t){let l=e(n);if(l!=null&&(!a||l>a.value))a={item:n,value:l}}return a}function d9(t,e){let a=null;for(let n of t){let l=e(n);if(l!=null&&(!a||l<a.value))a={item:n,value:l}}return a}function m9({cwa:t}){if(!t)return x("section",{"aria-label":"中央氣象署官方資料",className:"mt-8 hud-panel p-4 text-sm text-[var(--dim)] sm:p-5",children:"中央氣象署官方資料尚未取得，按上方「更新」重新抓取。"});let{stations:e,rainStations:a}=t,n=X1(e,(g)=>g.windSpeedKmh),l=X1(e,(g)=>g.gustKmh),i=X1(e,(g)=>g.temp),u=d9(e,(g)=>g.temp),r=X1(a,(g)=>g.past1h),s=X1(a,(g)=>g.past3h),o=X1(a,(g)=>g.past24h),h=e.reduce((g,S)=>c3(S.obsTime)>c3(g)?S.obsTime:g,e[0]?.obsTime??""),b=[...e].filter((g)=>g.windSpeedKmh!=null).sort((g,S)=>(S.windSpeedKmh??0)-(g.windSpeedKmh??0)).slice(0,5),p=[...a].sort((g,S)=>(S.past24h??-1)-(g.past24h??-1)).slice(0,5),v=[n&&{label:"最大平均風",value:`${n.value.toFixed(0)} km/h（${Pn(n.value)} 級）`,where:`${n.item.town}・${n.item.name}`},l&&{label:"最大陣風",value:`${l.value.toFixed(0)} km/h（${Pn(l.value)} 級）`,where:`${l.item.town}・${l.item.name}`},i&&{label:"最高溫",value:`${i.value.toFixed(1)}°C`,where:`${i.item.town}・${i.item.name}`},u&&{label:"最低溫",value:`${u.value.toFixed(1)}°C`,where:`${u.item.town}・${u.item.name}`},r&&{label:"最大時雨量",value:`${r.value.toFixed(1)} mm`,where:`${r.item.town}・${r.item.name}`},o&&{label:"最大 24 小時雨量",value:`${o.value.toFixed(1)} mm`,where:`${o.item.town}・${o.item.name}`}].filter((g)=>!!g);return w("section",{"aria-label":"中央氣象署官方資料",className:"mt-8 hud-panel p-4 sm:p-5",children:[w("div",{className:"flex flex-wrap items-baseline gap-x-3 gap-y-1",children:[x("span",{className:"hud-tag",children:"CWA Official"}),x("h2",{className:"text-xl font-bold",children:"中央氣象署官方資料"}),w("span",{className:"num text-[13px] text-[var(--dim)]",children:["測站觀測 ",h?f3(h):"—","・快取抓取 ",f3(t.fetchedAt)]})]}),x("div",{className:"mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3","aria-label":"氣象署三十六小時預報",children:t.forecast36.map((g)=>w("div",{className:"rounded-[14px] border border-[rgba(107,143,84,0.14)] bg-[var(--surface2)] px-3 py-2.5",children:[w("div",{className:"num text-[13px] text-[var(--dim)]",children:[f3(g.start),"–",le(c3(g.end))]}),x("div",{className:"mt-0.5 text-base font-bold",children:g.wx}),w("div",{className:"num text-base",children:[g.minT??"—","–",g.maxT??"—","°C"]}),w("div",{className:"num text-[13px] text-[var(--dim)]",children:["降雨機率 ",g.pop??"—","%"]}),g.ci&&x("div",{className:"text-[13px] text-[var(--dim)]",children:g.ci})]},g.start))}),x("dl",{className:"mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3","aria-label":"全市測站極值",children:v.map((g)=>w("div",{className:"rounded-[14px] border border-[rgba(107,143,84,0.14)] bg-[var(--surface2)] px-3 py-2.5",children:[x("dt",{className:"text-[13px] text-[var(--dim)]",children:g.label}),x("dd",{className:"num text-base font-bold",children:g.value}),x("dd",{className:"text-[13px] text-[var(--dim)]",children:g.where})]},g.label))}),s&&s.value>0&&w("p",{className:"num mt-2 text-[13px] text-[var(--dim)]",children:["最大 3 小時雨量 ",s.value.toFixed(1)," mm（",s.item.town,"・",s.item.name,"）"]}),w("div",{className:"mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2",children:[w("div",{children:[x("h3",{className:"text-base font-bold",children:"風速前五測站"}),x("ol",{className:"num mt-2 space-y-1.5 text-[15px]",children:b.map((g)=>w("li",{className:"flex flex-wrap gap-x-2",children:[w("span",{className:"font-semibold",children:[g.town,"・",g.name]}),w("span",{children:[g.windDir!=null?`${ba(g.windDir)}風 `:"",(g.windSpeedKmh??0).toFixed(0)," km/h"]}),w("span",{className:"text-[var(--dim)]",children:["陣風 ",g.gustKmh?g.gustKmh.toFixed(0):"—","・",g.temp?.toFixed(1)??"—","°C"]})]},`${g.town}-${g.name}`))})]}),w("div",{children:[x("h3",{className:"text-base font-bold",children:"24 小時雨量前五站"}),x("ol",{className:"num mt-2 space-y-1.5 text-[15px]",children:p.map((g)=>w("li",{className:"flex flex-wrap gap-x-2",children:[w("span",{className:"font-semibold",children:[g.town,"・",g.name]}),w("span",{children:[(g.past24h??0).toFixed(1)," mm"]}),w("span",{className:"text-[var(--dim)]",children:["1h ",(g.past1h??0).toFixed(1),"・3h ",(g.past3h??0).toFixed(1)]})]},`${g.town}-${g.name}`))})]})]}),w("p",{className:"mt-3 text-[13px] leading-relaxed text-[var(--dim)]",children:["氣象署三十六小時預報與臺南 ",e.length," 個氣象測站、",a.length," ","個雨量站實測，經 GAS 每小時快取；風速由 m/s 換算 km/h。"]})]})}function xs({tag:t,title:e,desc:a}){return w("div",{className:"mb-3",children:[x("span",{className:"hud-tag",children:t}),x("h2",{className:"mt-0.5 text-xl font-bold",children:e}),a&&x("p",{className:"mt-1 text-[13px] leading-relaxed text-[var(--dim)]",children:a})]})}function ws({children:t}){return x("div",{className:"min-h-screen bg-[var(--bg)] text-[var(--text)]",children:x("main",{className:"mx-auto w-full max-w-4xl px-4 pb-[max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))] sm:px-6",children:t})})}function Ss({title:t,level:e,main:a,sub:n,peak:l,onPeak:i}){return w("div",{className:"hud-panel p-4",children:[w("div",{className:"flex items-center gap-2",children:[x("h3",{className:"text-base font-bold",children:t}),x("span",{className:"ml-auto rounded-[14px] px-3 py-1 text-[13px] font-bold text-[#4a3b2a] shadow-[0_0_12px_rgba(255,209,102,0.25)]",style:{backgroundColor:e.color},children:e.label})]}),x("div",{className:"num mt-2 text-base font-semibold",children:a}),x("div",{className:"num mt-0.5 text-[13px] leading-relaxed text-[var(--dim)]",children:n}),w("button",{type:"button",onClick:i,"aria-label":`${t}未來七天最高：${l.label}，跳到該時間`,className:"mt-3 w-full rounded-[14px] border border-[rgba(107,143,84,0.14)] bg-[var(--surface2)] px-3 py-2.5 text-left text-[13px] font-semibold",children:["未來 7 天最高：",l.label," →"]})]})}function h9({spot:t,ratio:e,onClose:a}){let n=ya(e);return w("div",{className:"mt-4 hud-panel p-4 text-[15px]",children:[w("div",{className:"flex items-start gap-2",children:[w("div",{className:"font-bold",children:[d3(t.district),"・",t.li]}),w("span",{className:"rounded-[14px] px-3 py-1 text-[13px] font-bold text-[#4a3b2a]",style:{backgroundColor:n.color},children:[n.label,"・達門檻 ",Math.round(e*100),"%"]}),x("button",{type:"button","aria-label":"關閉點位詳情",onClick:a,className:"ml-auto rounded-[14px] border border-[var(--border)] px-3 py-1.5 text-[13px]",children:"關閉"})]}),x("p",{className:"mt-1",children:t.roads}),w("p",{className:"mt-1 text-[13px] leading-relaxed text-[var(--dim)]",children:["淹水原因：",t.cause,"｜依據：",t.basis,t.sourceUrl&&w(D3,{children:["｜",x("a",{href:t.sourceUrl,target:"_blank",rel:"noopener",className:"underline",children:"官方來源"})]})]})]})}function p9({center:t,pointName:e,fromHalf:a,maxHalf:n,startMs:l}){let i=[],u=Math.min(a+47,n);for(let r=a;r<=u;r++){let s=r/2,o=l+r*1800000,h=i0(t.windSpeed,t.windDir,s);i.push(w("tr",{className:"border-t border-[var(--border)]",children:[w("td",{className:"num whitespace-nowrap py-2 pr-1.5 font-semibold sm:pr-2",children:[x("span",{className:"block min-[480px]:inline",children:ne(o)})," ",x("span",{className:"block min-[480px]:inline",children:le(o)})]}),x("td",{className:"whitespace-nowrap py-2 pr-1.5 sm:pr-2",children:l3(et(t.weatherCode,s))}),w("td",{className:"num py-2 pr-1.5 sm:pr-2",children:[et(t.temperature,s).toFixed(1),"°"]}),w("td",{className:"num whitespace-nowrap py-2 pr-1.5 sm:pr-2",children:[ba(h.dir)," ",h.spd.toFixed(0)]}),x("td",{className:"num py-2 pr-1.5 sm:pr-2",children:et(t.windGust,s).toFixed(0)}),w("td",{className:"num whitespace-nowrap py-2 pr-1.5 sm:pr-2",children:[et(t.precipitation,s).toFixed(1),"/",et(t.precipProb,s).toFixed(0),"%"]}),w("td",{className:"num py-2",children:[et(t.cloudCover,s).toFixed(0),"%"]})]},r))}return w("details",{"aria-label":"每半小時明細",className:"group mt-8 hud-panel p-4 sm:p-5",children:[w("summary",{className:"flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden",children:[w("span",{className:"min-w-0",children:[x("span",{className:"hud-tag block",children:"30-Min Detail"}),x("span",{className:"mt-0.5 block text-lg font-bold",children:"每半小時明細"}),w("span",{className:"block text-[13px] leading-relaxed text-[var(--dim)]",children:["自所選時間起 24 小時，基準點（",e,"）預報；風速／陣風 km/h，雨量 mm/h。"]})]}),x("span",{"aria-hidden":"true",className:"ml-auto shrink-0 text-lg text-[var(--accent)] transition-transform duration-200 group-open:rotate-180",children:"▾"})]}),x("div",{className:"mt-2",children:w("table",{className:"w-full text-xs min-[480px]:text-[13px] sm:text-sm",children:[x("thead",{children:w("tr",{className:"text-left text-xs text-[var(--dim)]",children:[x("th",{className:"py-1 pr-2 font-medium",children:"時間"}),x("th",{className:"py-1 pr-2 font-medium",children:"天氣"}),x("th",{className:"py-1 pr-2 font-medium",children:"溫度"}),x("th",{className:"py-1 pr-2 font-medium",children:"風向風速"}),x("th",{className:"py-1 pr-2 font-medium",children:"陣風"}),x("th",{className:"py-1 pr-2 font-medium",children:"雨量/機率"}),x("th",{className:"py-1 font-medium",children:"雲量"})]})}),x("tbody",{children:i})]})})]})}function v9({spots:t,ratios:e,selectedSpot:a,onSelect:n}){let[l,i]=Tt(""),[u,r]=Tt(""),[s,o]=Tt(!1),[h,b]=Tt(!1),p=fn(()=>[...new Set(t.map((S)=>S.district))].sort((S,E)=>S.localeCompare(E,"zh-Hant")),[t]),v=t.map((S,E)=>({s:S,i:E,ratio:e[E]??0})).filter(({s:S,ratio:E})=>{if(u&&S.district!==u)return!1;if(s&&ya(E).sev<1)return!1;if(l){let f=l.trim();return S.district.includes(f)||S.li.includes(f)||S.roads.includes(f)||S.cause.includes(f)}return!0}).sort((S,E)=>h?E.ratio-S.ratio:S.i-E.i),g=[0,0,0,0];return e.forEach((S)=>{let E=ya(S).sev;g[E]=(g[E]??0)+1}),w("details",{"aria-label":"易淹水里與道路清單",className:"group mt-8 hud-panel p-4 sm:p-5",children:[w("summary",{className:"flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden",children:[w("span",{className:"min-w-0",children:[x("span",{className:"hud-tag block",children:"Flood Watch"}),w("span",{className:"mt-0.5 block text-lg font-bold",children:["易淹水里與道路清單",w("span",{className:"num ml-2 text-sm font-semibold text-[var(--dim)]",children:["共 ",t.length," 處・",p.length," 區"]})]}),w("span",{className:"num mt-1 block text-[13px] text-[var(--dim)]",children:["所選時間風險分布：低風險 ",g[0],"・注意 ",g[1],"・二級預估 ",g[2],"・一級預估 ",g[3]]})]}),x("span",{"aria-hidden":"true",className:"ml-auto shrink-0 text-lg text-[var(--accent)] transition-transform duration-200 group-open:rotate-180",children:"▾"})]}),w("div",{className:"mt-4 flex flex-wrap gap-2",children:[x("input",{type:"search","aria-label":"搜尋易淹水里或道路",placeholder:"搜尋里、道路或原因",value:l,onChange:(S)=>i(S.target.value),className:"min-w-0 flex-1 rounded-[14px] border border-[var(--border)] bg-[var(--surface2)] px-3.5 py-2.5 text-[15px]"}),w("select",{"aria-label":"依行政區篩選",value:u,onChange:(S)=>r(S.target.value),className:"rounded-[14px] border border-[var(--border)] bg-[var(--surface2)] px-3 py-2.5 text-[15px]",children:[x("option",{value:"",children:"全部行政區"}),p.map((S)=>x("option",{value:S,children:d3(S)},S))]})]}),w("div",{className:"mt-2 flex flex-wrap gap-2",children:[x("button",{type:"button","aria-pressed":s,onClick:()=>o((S)=>!S),className:`rounded-[14px] px-3.5 py-2 text-[13px] font-semibold ${s?"bg-[var(--accent)] text-[var(--on-accent)]":"border border-[var(--border)] text-[var(--dim)]"}`,children:"只看達注意以上"}),x("button",{type:"button","aria-pressed":h,onClick:()=>b((S)=>!S),className:`rounded-[14px] px-3.5 py-2 text-[13px] font-semibold ${h?"bg-[var(--accent)] text-[var(--on-accent)]":"border border-[var(--border)] text-[var(--dim)]"}`,children:"依目前風險排序"}),w("span",{className:"num ml-auto self-center text-xs text-[var(--dim)]",children:["顯示 ",v.length," 處"]})]}),x("ul",{className:"mt-2 divide-y divide-[var(--border)]",children:v.map(({s:S,i:E,ratio:f})=>{let d=ya(f);return x("li",{children:w("button",{type:"button",onClick:()=>n(E),"aria-label":`${d3(S.district)}${S.li}，${d.label}，在地圖上查看`,className:`w-full px-1 py-3 text-left ${a===E?"bg-[var(--surface2)]":""}`,children:[w("span",{className:"flex flex-wrap items-center gap-2",children:[w("span",{className:"font-bold",children:[d3(S.district),"・",S.li]}),w("span",{className:"num rounded-[14px] px-2 py-0.5 text-[11px] font-bold text-[#4a3b2a]",style:{backgroundColor:d.color},children:[d.label," ",Math.round(f*100),"%"]})]}),x("span",{className:"mt-0.5 block text-[15px]",children:S.roads}),w("span",{className:"mt-0.5 block text-[13px] leading-relaxed text-[var(--dim)]",children:[S.cause,"｜",S.basis]})]})},E)})}),v.length===0&&x("p",{className:"py-6 text-center text-sm text-[var(--dim)]",children:"沒有符合條件的點位。"})]})}var g9=new A3({defaultOptions:{queries:{staleTime:600000,retry:1,refetchOnWindowFocus:!1}}}),V4=document.querySelector("[data-weather-root]");if(!V4)throw Error("missing root element");fs(V4).render(x(T3,{children:x(C3,{client:g9,children:x(L4,{})})}));
 </script>
-  <div id="version-marker" style="position:fixed;right:8px;bottom:8px;z-index:9998;background:#c0392b;color:#fdf8ec;font-size:11px;padding:2px 8px;border-radius:99px;opacity:.85">新版開場 v6</div>
+  <div id="version-marker" style="position:fixed;right:8px;bottom:8px;z-index:9998;background:#c0392b;color:#fdf8ec;font-size:11px;padding:2px 8px;border-radius:99px;opacity:.85">新版開場 v7</div>
 <script>
 if("serviceWorker" in navigator){navigator.serviceWorker.getRegistration().then(function(r){if(r){r.update();}}).catch(function(){});}
 </script>
